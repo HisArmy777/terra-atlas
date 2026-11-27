@@ -1,0 +1,14 @@
+.claude/settings.local.json
+Thumbs.db
+desktop.ini
+
+# private and working files: stay on this computer
+CLAUDE.md
+.claude/
+ROADMAP.md
+PLANNED.md
+research/
+mockups/
+docs/
+quiz-board/
+quiz-board.zip

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Terra Atlas self-test</title>
+<style>body{font:13px monospace;background:#111;color:#ddd;padding:12px}iframe{width:1200px;height:800px;border:0}</style>
+</head>
+<body>
+<!-- Smoke test: loads the game in a frame, starts every mode once, and lists errors.
+     Run headless (see CLAUDE.md) or open http://localhost:8000/tests/selftest.html -->
+<pre id="out">running…</pre>
+<iframe id="f"></iframe>
+<script>
+(async()=>{
+  const out=document.getElementById('out'),f=document.getElementById('f');
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  /* record errors from the very first script by injecting a catcher at the top of the page */
+  let html=await (await fetch('../index.html',{cache:'no-store'})).text();
+  const catcher=`<base href="../"><script>window.__errs=[];addEventListener('error',e=>__errs.push({at:window.__step||'load',msg:e.message||String(e.target&&(e.target.src||e.target.href)),src:(e.filename||'').split('/').pop()+':'+(e.lineno||'')}),true);addEventListener('unhandledrejection',e=>__errs.push({at:window.__step||'load',msg:'promise: '+(e.reason&&e.reason.message||e.reason)}));{const ce=console.error;console.error=(...a)=>{__errs.push({at:window.__step||'load',msg:'console: '+a.map(String).join(' ')});ce.apply(console,a)}}<\/script>`;
+  html=html.replace('<head>','<head>'+catcher);
+  f.srcdoc=html;
+  await new Promise(r=>f.onload=r);
+  const w=f.contentWindow,ev=s=>w.eval(s);
+  for(let k=0;k<120&&!ev('typeof LIST!=="undefined"&&LIST.length>0&&typeof gFeats!=="undefined"&&!!gFeats');k++)await sleep(500);
+  const res={loaded:ev('LIST.length'),modes:{},screens:{}};
+  ev('document.querySelector("#playBtn").click()');await sleep(1200);
+  const modes=ev('MODES.filter(m=>m.g!=="_").map(m=>[m.k,m.world?"world":"europe"])');
+  for(const [k,r] of modes){w.__step=k;let st;try{ev('goMenu()');await sleep(200);
+      if(k==='history')ev('HOOK.history()');else if(k==='lessons')ev('HOOK.lessons()');else if(k==='packs')ev('HOOK.packs()');else if(k==='roulette')ev('HOOK.roulette("europe")');else if(k==='progress')ev('HOOK.progress()');else ev(`launch(${JSON.stringify(k)},${JSON.stringify(r)})`);
+      /* a fast player clicking the map before the first question appears */
+      try{ev(`(()=>{if(!G||!gFx||!gFx.node()||!gFx.node().isConnected)return;const id=G.items&&G.items[0],o=Object.keys(INFO).find(x=>INFO[x].quiz&&x!==id),e=new MouseEvent('click',{clientX:400,clientY:400});if(G.click){G.click(o,e);if(id&&INFO[id])G.click(id,e)}if(G.clickAny)G.clickAny(e)})()`)}catch(e){w.__errs.push({at:k,msg:'early click threw: '+e.message,stack:String(e.stack||'').split('\n')[1]})}
+      await sleep(1500);st=ev('(MODE||"menu")+(G?":"+G.type+":"+(G.items?G.items.length:0):"")');
+      /* answer once where there is something obvious to answer */
+      ev(`(()=>{if(!G)return;const b=document.querySelector('#prompt [data-o],#prompt [data-h]');if(b){b.click();return}const id=G.items&&G.items[G.idx];if(G.click&&id&&typeof INFO!=='undefined'&&INFO[id])G.click(id,new MouseEvent('click'))})()`);
+      await sleep(900);}catch(e){st='THREW '+e.message;w.__errs.push({at:k,msg:'threw: '+e.message,stack:String(e.stack||'').split('\n').slice(1,6).map(s=>s.trim().replace(/\(.*\//,'(')).join(' | ')})}res.modes[k]=st}
+  for(const h of ['settings','passport','progress','career','stats']){w.__step='screen:'+h;try{ev('goMenu()');await sleep(200);ev(`HOOK[${JSON.stringify(h)}]&&HOOK[${JSON.stringify(h)}]()`);await sleep(500);res.screens[h]='ok'}catch(e){res.screens[h]='THREW '+e.message}}
+  w.__step='end';ev('goMenu()');await sleep(300);
+  res.errors=w.__errs;
+  out.textContent='SELFTEST-RESULT '+JSON.stringify(res,null,1);document.title='done';
+})().catch(e=>{document.getElementById('out').textContent='SELFTEST-RESULT {"harnessError":'+JSON.stringify(String(e&&e.stack||e))+'}'});
+</script>
+</body>
+</html>

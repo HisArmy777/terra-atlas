@@ -1,0 +1,14 @@
+<!doctype html>
+<!-- Screen check for any screen: tests/uishot.html?do=<js>&wait=<s>
+     Loads the game in a frame, waits for it to boot, runs the given JavaScript inside the game (steps separated by "||"
+     run one second apart), then sets the title to E3SHOT-DONE with any errors. Drive with tests/e3shot.ps1 -Page tests/uishot.html. -->
+<meta charset="utf-8"><title>uishot</title>
+<style>html,body{margin:0;height:100%;background:#000}iframe{border:0;width:100%;height:100%;display:block}</style>
+<iframe id="f" src="../index.html"></iframe>
+<script>
+const q=Object.fromEntries(new URLSearchParams(location.search)),f=document.getElementById('f'),sleep=ms=>new Promise(r=>setTimeout(r,ms)),errs=[];
+f.onload=async()=>{const w=f.contentWindow;w.addEventListener('error',e=>errs.length<5&&errs.push(e.message+' @'+(e.filename||'').split('/').pop()+':'+e.lineno));
+  for(let i=0;i<120;i++){try{if(w.eval('typeof LIST!=="undefined"&&LIST.length>0'))break}catch(e){}await sleep(250)}await sleep(1200);
+  for(const s of (q.do||'').split('||').filter(Boolean)){try{w.eval(s)}catch(e){errs.push('step: '+e.message)}await sleep(1000)}
+  await sleep((+q.wait||2)*1000);document.title='E3SHOT-DONE '+JSON.stringify({errs})};
+</script>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terra Atlas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#8fd3e8">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;600;700;800&family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Source+Serif+4:ital,opsz,wght@1,8..60,400;1,8..60,500&display=swap">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/game-hud.css">
+<link rel="stylesheet" href="css/explore.css">
+<link rel="stylesheet" href="css/menu-results.css">
+<link rel="stylesheet" href="css/additions-v2-v5.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/map-styles.css">
+<link rel="stylesheet" href="css/hub.css">
+<link rel="stylesheet" href="css/game-frame.css">
+<link rel="stylesheet" href="css/progression.css">
+<link rel="stylesheet" href="css/categories.css">
+<link rel="stylesheet" href="css/features.css">
+<link rel="stylesheet" href="css/slim.css">
+<link rel="stylesheet" href="css/design.css">
+<link rel="preload" href="data/map.json" as="fetch" crossorigin>
+<link rel="preload" href="data/info.json" as="fetch" crossorigin>
+<link rel="preload" href="data/globe.json" as="fetch" crossorigin>
+<link rel="preload" href="data/labels.json" as="fetch" crossorigin>
+</head>
+<body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="inkRough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.1"/><feComponentTransfer><feFuncA type="discrete" tableValues="0 .85 1 1 1"/></feComponentTransfer></filter></svg>
+<div id="loading">Unrolling the map…</div>
+
+<div id="stage">
+  <svg id="map" aria-label="World map">
+    <defs><radialGradient id="seaGrad" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="var(--sea2)"/><stop offset="1" stop-color="var(--sea)"/></radialGradient></defs>
+    <g id="world"></g>
+  </svg>
+  <div id="hud">
+    <button class="brand glass" id="home" aria-label="Back to menu"><svg viewBox="0 0 24 24" fill="none" stroke="#ff7a59" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><span>Terra <em>Atlas</em></span></button>
+    <div id="prompt" class="glass" style="display:none"></div>
+    <div id="xbar">
+      <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Search a country, capital or city" autocomplete="off"><div id="sugg" class="glass"></div></div>
+      <div class="chips" id="layers"></div>
+    </div>
+    <div class="tools">
+      <button class="ib" id="dice" title="Random country" style="display:none"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r=".6"/><circle cx="15" cy="15" r=".6"/><circle cx="15" cy="9" r=".6"/><circle cx="9" cy="15" r=".6"/></svg></button>
+      <button class="ib" id="gear2" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button><button class="ib" id="snd" title="Sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></button>
+    </div>
+  </div>
+  <div id="zoomer"><button class="ib" id="zin" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="ib" id="zout" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button class="ib" id="zfit" title="Reset view"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+  <aside id="panel" class="glass" aria-live="polite"></aside>
+  <div id="tlist" class="glass"></div>
+  <div id="tip"></div>
+  <div id="toast" class="glass"></div>
+</div>
+
+<section id="menu" data-s="sTitle">
+  <canvas id="gstars"></canvas><canvas id="globe"></canvas><div id="btip"></div><div id="gtip"></div>
+  <div id="title" class="on">
+    <h1 class="ttl">Terra <em>Atlas</em></h1>
+    <button id="playBtn" class="bigplay" aria-label="Play"><span class="bp-ring"></span><span class="bp-txt">Play</span></button>
+  </div>
+  <button class="ib gear" id="gear" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
+  <div class="scr hubx" id="sHub">
+    <header class="htop"><button class="logo" id="toTitle" title="Back to title">Terra <em>Atlas</em></button><div class="pills" id="hubPills"></div>
+      <div class="hact"><button class="mini" id="goProg"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Progress</span></button><button class="mini" id="goParty"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14 20c0-2.5 1.3-4.5 3-5 2 0 4 2 4 5"/></svg><span>Party</span></button><button class="mini" id="goPass"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></svg><span>Passport</span></button><button class="mini" id="goCode"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg><span>Code</span></button></div></header>
+    <div id="codePop" class="glass"><input id="codeIn" placeholder="Paste a friend's challenge code" autocomplete="off" spellcheck="false"><button class="btn" id="codeGo">Play</button></div>
+    <div id="rgHead"><button class="ib back" id="rgBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><small id="rgMode"></small><b>Where to?</b><span>Pick a region, or click a continent on the globe</span></div></div>
+    <div id="hstage"></div>
+  </div>
+  <div class="scr" id="sCareer">
+    <div class="shead"><button class="ib back" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><div class="lbl2">Your journey</div><h2>Career</h2></div></div>
+    <div id="carList"></div>
+  </div>
+  <div class="scr" id="sLes">
+    <div class="shead"><button class="ib back" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><div class="lbl2">Learn</div><h2>Lessons</h2></div></div>
+    <div id="lesList"></div>
+  </div>
+  <div class="scr" id="sPack">
+    <div class="shead"><button class="ib back" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><div class="lbl2">Learn</div><h2>Study packs</h2></div></div>
+    <div id="draft"></div><div id="packList"></div>
+  </div>
+    <div class="scr" id="sParty">
+      <div class="shead"><button class="ib back" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><div class="lbl2">Play with friends</div><h2>Party</h2></div></div>
+      <div class="pcard"><h3>Challenge a friend <span class="live">Works now</span></h3><p>Every game you finish gives you a challenge code. Send it to a friend. When they paste it on the home screen, they get the exact same questions in the same order, and they see the score to beat.</p>
+      <div class="pmk"><select id="pMode"></select><select id="pReg"></select><button class="btn pri" id="pMake">Make a code</button></div><div id="pOut"></div></div>
+      <div class="pcard dim"><h3>Party rooms <span class="soon">Coming soon</span></h3><p>Like Jackbox: one screen hosts the map, and everyone joins from their phone with a 4-letter room code. Everyone gets the same question at once and races to answer. Fastest correct answer scores the most, and a live scoreboard updates between rounds.</p>
+      <ol class="psteps"><li>Host picks a mode and region and shares the room code</li><li>Friends join on their phones and pick a name</li><li>Same seeded questions for everyone, scored on speed and accuracy</li><li>Leaderboard after every round, winner at the end</li></ol></div>
+    </div>
+  </div>
+</section>
+
+<div id="rsheet"><div class="rsin glass"><div class="shead"><button class="ib back" id="rsx" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><div class="lbl2" id="rsMode"></div><h2>Where to?</h2></div></div><div class="seg" id="rsTabs"><button data-t="c" class="on">Countries</button><button data-t="a">States &amp; provinces</button></div><div class="rgrid" id="rsGrid"></div></div></div>
+<div id="res"><div class="rcard glass" id="rcard"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/sound/tones.js"></script>
+<script src="js/map.js"></script>
+<script src="js/explore.js"></script>
+<script src="js/menu/menu.js"></script>
+<script src="js/menu/hub.js"></script>
+<script src="js/game/frame.js"></script>
+<script src="js/menu/categories.js"></script>
+<script src="js/modes/flag-globe.js"></script>
+<script src="js/game/engine.js"></script>
+<script src="js/modes/pin.js"></script>
+<script src="js/modes/name-all.js"></script>
+<script src="js/modes/name-it.js"></script>
+<script src="js/modes/capital-quiz.js"></script>
+<script src="js/game/results.js"></script>
+<script src="js/globe.js"></script>
+<script src="js/extras.js"></script>
+<script src="js/settings-history.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/features/polish.js"></script>
+<script src="js/features/modes-new.js"></script>
+<script src="js/features/app.js"></script>
+<script src="js/features/brand.js"></script>
+<script src="js/features/space-data.js"></script>
+<script src="js/features/space-core.js"></script>
+<script src="js/features/space-explore.js"></script>
+<script src="js/features/space-games.js"></script>
+<script src="js/features/space-nav.js"></script>
+<script src="js/features/hud.js"></script>
+<script src="js/features/lazy.js"></script>
+<script src="js/features/content.js"></script>
+<script src="js/features/explore3d.js"></script>
+<script src="js/features/explore3d-tiles.js"></script>
+<script src="js/features/explore3d-labels.js"></script>
+<script src="js/features/explore3d-scale.js"></script>
+<script src="js/features/explore3d-measure.js"></script>
+<script src="js/sound/ambience.js"></script>
+<script src="js/features/expedition.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>

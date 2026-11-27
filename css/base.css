@@ -1,0 +1,57 @@
+/* VOICE: a confident explorer's game, fast and playful but precise like a good atlas.
+   IDEA: an antique sea chart come alive: vellum continents on deep ink water, under a game HUD.
+   PICTURE: the map itself, full bleed, with a spinning globe on the start screen.
+   COLOUR and TYPE: deep sea #0c2a35, vellum land #e8dcc1, coral var(--coral) accent, sea-glass #59d3c0 correct; Fraunces + Manrope.
+   LAYOUT: map fills the screen; floating prompt card top centre, info drawer right (bottom sheet on phones). */
+:root{color-scheme:light dark;
+--sea:light-dark(#2f6f7e,#0c2a35);--sea2:light-dark(#3f8796,#123a47);--deep:light-dark(#1f5563,#081e27);
+--land:#e8dcc1;--land2:#dccfae;--edge:light-dark(#7d6a4c,#5b4a32);--out:light-dark(#9fb3b3,#2c4650);--outedge:light-dark(#86a0a2,#3a5560);
+--ink:#f4efe4;--mute:#b7c7c9;--card:light-dark(rgba(14,46,58,.86),rgba(7,26,34,.84));--line:rgba(31,42,68,.13);
+--coral:var(--coral);--ok:#59d3c0;--ok2:#f2c94c;--ok3:#f2994a;--bad:#e5484d;--found:#7fd8a6;
+--fd:"Fraunces",Georgia,serif;--fsc:"Manrope",system-ui,sans-serif;--fu:"Manrope",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--deep);color:var(--ink);font:16px/1.5 var(--fu);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+#stage{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 40%,var(--sea2),var(--deep));opacity:0;transform:scale(1.06);transition:opacity .8s,transform 1s cubic-bezier(.2,.8,.2,1)}
+#stage.on{opacity:1;transform:none}#stage:not(.on){visibility:hidden;transition:opacity .8s,transform 1s,visibility 0s .8s}
+#map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#map:active{cursor:grabbing}
+#world{transition:opacity .45s}
+.ocean{fill:url(#seaGrad)}
+.grat{fill:none;stroke:rgba(31,42,68,.07);vector-effect:non-scaling-stroke}
+.c{fill:var(--land);stroke:var(--edge);stroke-width:.6;vector-effect:non-scaling-stroke;transition:fill .35s,opacity .35s;stroke-linejoin:round}
+.pol .c[data-mc="1"]{fill:#ead9b3}.pol .c[data-mc="2"]{fill:#dcc8a0}.pol .c[data-mc="3"]{fill:#e4d2ae}.pol .c[data-mc="4"]{fill:#d5ccae}.pol .c[data-mc="5"]{fill:#eadfc6}.pol .c[data-mc="6"]{fill:#d8c39c}.pol .c[data-mc="7"]{fill:#e1d4b9}
+.c.terr{fill:var(--out);stroke:var(--outedge)}
+.c.out{fill:var(--out);stroke:var(--outedge);pointer-events:none;opacity:.85}
+.c.hit:hover,.dot.hit:hover{fill:#fff6e0;cursor:pointer}
+.pol .c.terr{fill:#cdbf9f;opacity:.85}
+.c.sel,.dot.sel{fill:var(--coral)!important;stroke:#fff;stroke-width:1.4}
+.ok1{fill:var(--ok)!important}.ok2{fill:var(--ok2)!important}.ok3{fill:var(--ok3)!important}.fail{fill:var(--bad)!important}
+.found{fill:var(--found)!important}.missed{fill:var(--bad)!important}
+.wrong{animation:wr .6s}
+@keyframes wr{0%,100%{}30%{fill:var(--bad)}}
+.blink{animation:bl .8s infinite}
+@keyframes bl{50%{fill:var(--coral)}}
+.focus{fill:var(--coral)!important;stroke:#fff;stroke-width:1.6;animation:fo 1.6s infinite}
+@keyframes fo{50%{fill:#ff9a7c}}
+.lake{fill:var(--sea);stroke:var(--edge);stroke-width:.3;vector-effect:non-scaling-stroke;pointer-events:none}
+.riv{fill:none;stroke:#5b9fb4;stroke-width:.9;vector-effect:non-scaling-stroke;pointer-events:none;opacity:.9}
+.riv.hl{stroke:#2ec4ff;stroke-width:3.2;opacity:1;filter:drop-shadow(0 0 3px #2ec4ff)}
+#map{--k:1}
+.dot{r:calc(5px / var(--k));fill:var(--land);stroke:var(--edge);stroke-width:1;vector-effect:non-scaling-stroke;transition:fill .35s}
+.dot.out{fill:var(--out);pointer-events:none}
+.cap{r:calc(3.4px / var(--k));fill:#fff;stroke:#2a2017;stroke-width:1.6;vector-effect:non-scaling-stroke;pointer-events:none}
+.city{r:calc(2.2px / var(--k));fill:#2a2017;pointer-events:none}
+.lbl text{paint-order:stroke;stroke-linejoin:round;pointer-events:none}
+.lc text{font:700 calc(11.5px / var(--k)) var(--fu);fill:#3a2c1b;stroke:rgba(240,230,205,.85);stroke-width:calc(3px / var(--k));text-anchor:middle;letter-spacing:.02em}
+.lcap text{font:600 calc(10.5px / var(--k)) var(--fu);fill:#1d1610;stroke:rgba(240,230,205,.9);stroke-width:calc(2.6px / var(--k))}
+.lcity text{font:500 calc(9.5px / var(--k)) var(--fu);fill:#4a3b28;stroke:rgba(240,230,205,.85);stroke-width:calc(2.4px / var(--k))}
+.lphys text{font:italic 400 calc(11px / var(--k)) var(--fl);fill:#7a5530;stroke:rgba(240,230,205,.6);stroke-width:calc(2px / var(--k));text-anchor:middle;letter-spacing:.06em}
+.lsea text{font:italic 400 calc(12px / var(--k)) var(--fl);fill:#a9d4dd;stroke:none;text-anchor:middle;letter-spacing:.12em;opacity:.8}
+.lsea text.big{font-size:calc(17px / var(--k));letter-spacing:.3em}
+.lriv text{font:italic 400 calc(9.5px / var(--k)) var(--fl);fill:#1f6f8a;stroke:rgba(240,230,205,.7);stroke-width:calc(2px / var(--k));text-anchor:middle}
+.lpop text{font:800 calc(13px / var(--k)) var(--fu);fill:#fff;stroke:#0c2a35;stroke-width:calc(3.5px / var(--k));text-anchor:middle;animation:pop 2.2s forwards}
+@keyframes pop{0%{opacity:0;transform:translateY(4px)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
+.fx circle{fill:none;stroke:#fff;pointer-events:none}

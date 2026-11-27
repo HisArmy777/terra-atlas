@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- Explore 3D quality check: tests/e3shot.html?lon=7.66&lat=45.98&alt=0.0015&tilt=0&sun=20,25&wait=30 (only=1 hides everything but the tiles)
+     Opens the game in a frame, enters Explore 3D, flies to the spot, shows the D debug overlay, waits for tiles,
+     then sets the title to E3SHOT-DONE with the stats. Drive it with headless Edge over DevTools (remote debugging) and Page.captureScreenshot; --screenshot alone fires too early. -->
+<meta charset="utf-8"><title>e3shot</title>
+<style>html,body{margin:0;height:100%;background:#000}iframe{border:0;width:100%;height:100%;display:block}#o{position:fixed;right:6px;top:52px;font:11px monospace;color:#fff;background:#000a;padding:4px 6px;white-space:pre;z-index:9}</style>
+<iframe id="f" src="../index.html"></iframe><div id="o"></div>
+<script>
+const q=Object.fromEntries(new URLSearchParams(location.search)),num=(k,d)=>q[k]!=null?+q[k]:d,f=document.getElementById('f'),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const errs=[];f.onload=async()=>{f.contentWindow.addEventListener('error',e=>errs.length<5&&errs.push(e.message+' @'+(e.filename||'').split('/').pop()+':'+e.lineno));const w=f.contentWindow,H=()=>{try{return w.eval('HOOK')}catch(e){return null}};for(let i=0;i<120&&!H()?.explore3d;i++)await sleep(250);w.HOOK=H();
+  document.title='stage:boot '+!!w.HOOK?.explore3d;if(q.sun)w.sunLL=()=>q.sun.split(',').map(Number);
+  if(q.via){w.eval('document.querySelector("#playBtn")?.click()');await sleep(900);w.eval('launch("explore3d","world")')}else w.HOOK.explore3d();for(let i=0;i<120&&!w.HOOK.e3dDebug?.()?.S?.ren;i++)await sleep(250);await sleep(1500);
+  document.title='stage:open '+!!w.HOOK.e3dDebug?.()?.S?.ren+' '+(w.document.querySelector('#e3load')?.textContent||'');const S=w.HOOK.e3dDebug().S;for(let i=0;i<40&&S.fly;i++)await sleep(250);S.fly=null;S.lon=num('lon',0);S.lat=num('lat',0);S.alt=num('alt',.01);S.tilt=num('tilt',0);if(q.head)S.head=+q.head;
+  if(q.nolabels)S.layers.labels=0;
+  if(q.meas){const m=q.meas.split(',').map(Number);S.tool='measure';w.HOOK.e3dMeasureSet([m[0],m[1]],[m[2],m[3]])}
+  if(q.units)w.localStorage.setItem('terra:e3units',JSON.stringify(q.units));
+  if(q.only)setInterval(()=>S.scene.children.forEach(o=>{if(!(o.isGroup&&o.children.some(c=>c.material?.uniforms?.dem)))o.visible=false}),16);
+  w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:'d',bubbles:true}));
+  const t0=performance.now(),max=num('wait',30)*1000;let calm=0;
+  while(performance.now()-t0<max){await sleep(500);const d=w.HOOK.e3dDebug();document.title='stage:tiles '+d.shown+' '+d.loading+' '+d.queue;calm=d.loading===0&&d.queue===0?calm+1:0;if(calm>=6)break}
+  await sleep(1500);const d=w.HOOK.e3dDebug(),zs={};d.drawn.forEach(t=>zs[t.z]=(zs[t.z]||0)+1);
+  const r={secs:+((performance.now()-t0)/1000).toFixed(1),zs,fails:d.fails,e:+d.e.toFixed(2),tris:S.ren.info.render.triangles,dbg:w.document.querySelector('.e3dbg')?.textContent||'',errs,labels:w.document.querySelectorAll('.e3x.on').length,ldbg:w.HOOK.e3dLabelsDebug?.(),scale:w.document.querySelector('.e3stxt')?.textContent+' / '+w.document.querySelector('.e3sbar')?.style.width,scaleTop:(()=>{const s=w.document.querySelector('.e3scale');if(!s)return 'none';const b=s.getBoundingClientRect(),t=w.document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);return Math.round(b.left)+','+Math.round(b.top)+' '+Math.round(b.width)+'x'+Math.round(b.height)+' vis:'+getComputedStyle(s).visibility+' top:'+(t?t.tagName+'.'+t.className:'')})()};
+  document.getElementById('o').textContent=q.lon+','+q.lat+' alt '+q.alt+' tilt '+q.tilt;document.title='E3SHOT-DONE '+JSON.stringify(r)};
+</script>

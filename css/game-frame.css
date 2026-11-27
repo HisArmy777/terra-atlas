@@ -1,0 +1,25 @@
+/* ===== v7 game frame ===== */
+#stage{--acc:#59d3c0}
+#mchip{position:absolute;left:128px;top:14px;z-index:6;display:flex;align-items:center;gap:7px;height:36px;padding:0 13px 0 10px;border-radius:99px;background:var(--paper);border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);color:var(--acc);font:800 12px var(--fu);letter-spacing:.02em;opacity:0;transform:translateY(-8px);transition:.4s;pointer-events:none}
+#mchip.on{opacity:1;transform:none}#mchip svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#prompt{border-top:2px solid var(--acc)!important}
+#prompt .p-big{text-shadow:0 0 22px color-mix(in srgb,var(--acc) 30%,transparent)}
+#prompt .bar i{background:var(--acc)!important}
+#prompt.streak{animation:streak .5s}@keyframes streak{20%{transform:rotate(-1deg) scale(1.03)}60%{transform:rotate(1deg)}}
+#vig{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%);transition:opacity .6s}
+#stage[data-mode="survival"] #vig{opacity:1}
+#vig.hit{animation:vhit .7s}@keyframes vhit{20%{box-shadow:inset 0 0 120px rgba(229,72,77,.55)}}
+#stage[data-cat="chal"] #prompt .p-big{letter-spacing:.01em}
+.postcard{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(4,14,18,.35);animation:pcIn .5s both}
+.postcard>div{width:min(420px,88vw);padding:26px 28px;border-radius:6px;background:#f5ecd8;color:#2a2218;box-shadow:var(--print-sm);transform:rotate(-2deg);border:10px solid #fff;outline:1px solid rgba(0,0,0,.08)}
+.postcard small{display:block;font:800 11px var(--fu);letter-spacing:.1em;text-transform:uppercase;color:#c0502f}.postcard b{display:block;font:600 28px/1.15 var(--fd);margin:4px 0 8px}.postcard span{font-size:14px;color:#5a4c3a}
+.postcard.out{animation:pcOut .6s both}@keyframes pcIn{from{opacity:0}}@keyframes pcIn2{}@keyframes pcOut{to{opacity:0;transform:translateY(-20px)}}
+#fglobe{position:absolute;left:16px;bottom:16px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;transform:scale(.8);transition:.5s cubic-bezier(.2,1.3,.4,1);pointer-events:none}
+#fglobe.on{opacity:1;transform:none}
+#fglobe canvas{border-radius:50%;box-shadow:0 0 0 1px rgba(31,42,68,.12),0 10px 30px rgba(0,0,0,.45),0 0 40px rgba(242,201,76,.12)}
+.fgl{text-align:center;padding:4px 10px;border-radius:99px;background:var(--paper);border:1px solid var(--line)}.fgl b{font:800 11px var(--fu);letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-right:6px}.fgl span{font-size:12px;color:var(--mute)}
+@media(max-width:760px){#mchip{left:auto;right:108px;top:12px}#mchip span{display:none}#fglobe{left:10px;bottom:12px}#fglobe canvas{width:92px!important;height:92px!important}.fgl{display:none}}
+/* Time Machine: sepia old map */
+:root[data-mm=sepia],:root[data-mm=sepia][data-ms]{--sea:#b9a988;--sea2:#cbbd9c;--deep:#a89877;--land:#efe1bf;--land2:#e6d5ad;--edge:#7d6037;--out:#d6c7a3;--outedge:#a8936c}
+:root[data-mm=sepia] #stage .grat{stroke:rgba(90,60,30,.18)}
+#lcard:not(.on){visibility:hidden;transition:transform .5s,visibility 0s .5s}
