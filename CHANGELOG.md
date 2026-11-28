@@ -6,6 +6,7 @@ Newest first. Each entry: what changed, which files, anything left unfinished.
 ## 2026-11-27: Published on GitHub Pages
 - Live at https://hisarmy777.github.io/terra-atlas/ (public repo HisArmy777/terra-atlas, main branch). Only the game, its tests and this changelog are uploaded.
 - Files: .gitignore, .nojekyll.
+- Checked on the live link: home screen, a Pin the Country answer, Explore 3D and Space loaded with no errors.
 
 ## 2026-11-27: Getting ready to publish
 - sw.js now only clears its own old caches, so other sites on the same github.io address keep theirs. Nothing is online yet.
