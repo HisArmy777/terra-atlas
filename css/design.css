@@ -452,3 +452,12 @@ body.inspace #menu,body.inspace2 #menu{background:#0d1630!important}
 @media(max-width:600px){.s2btns{flex-wrap:wrap!important;overflow:visible!important}.s2btns>*{flex:none}}
 /* long country names wrap onto a second line on phones instead of being cut off */
 @media(max-width:600px){#stage.on #hud #prompt.xp>.p-big{white-space:normal;overflow:visible;text-overflow:clip;max-width:100%;line-height:1.1;flex-wrap:wrap}}
+/* phones sideways: long country names wrap inside the question card */
+@media(max-height:500px) and (orientation:landscape){
+  #stage.on #hud #prompt.xp>.p-big{white-space:normal;overflow:visible;text-overflow:clip;min-width:0;max-width:30vw;line-height:1.1;flex-wrap:wrap;font-size:18px}
+  #space2 .s2card{bottom:100px;max-height:calc(100% - 184px)}
+}
+/* Space on phones: an open info card is not covered by the caption or the zoom buttons */
+@media(max-width:600px),(max-height:500px){#space2:has(.s2card.on) .s2cap{display:none}}
+@media(max-width:600px){#space2:has(.s2card.on) .s2zoom{display:none}}
+@media(max-height:500px) and (orientation:landscape){.xstreak{gap:4px;white-space:nowrap;font-size:11.5px;min-width:0}.xseg{gap:1.5px}.xseg i{width:7px}}

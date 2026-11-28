@@ -3,6 +3,12 @@
 Newest first. Each entry: what changed, which files, anything left unfinished.
 
 
+## 2026-11-27: Last phone fixes
+- Phones sideways: long country names wrap inside the question card, and the streak meter stays in its column.
+- Space on phones: an open info card is no longer covered by the caption or the zoom buttons.
+- Files: css/design.css. Together mode plan saved in docs/together-plan.md (nothing built).
+- Checked: full self-test with no game errors; taps on the 3D globe and a Space object at four phone sizes; rotating mid-game.
+
 ## 2026-11-27: Phone fixes and the hidden points pop
 - Fixed the "+points" pop hiding behind the locator globe near the bottom-right corner: it now sits just above the globe, and stays on screen at the edges.
 - Phone portrait: hub header buttons no longer overlap; the question card fits at 360 px and long country names wrap; the map can be zoomed out to see the whole region; Space toolbar buttons keep their shape.
