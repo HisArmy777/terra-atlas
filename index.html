@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="css/features.css">
 <link rel="stylesheet" href="css/slim.css">
 <link rel="stylesheet" href="css/design.css">
+<link rel="stylesheet" href="css/together.css">
 <link rel="preload" href="data/map.json" as="fetch" crossorigin>
 <link rel="preload" href="data/info.json" as="fetch" crossorigin>
 <link rel="preload" href="data/globe.json" as="fetch" crossorigin>
@@ -88,9 +89,10 @@
       <div class="shead"><button class="ib back" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div><div class="lbl2">Play with friends</div><h2>Party</h2></div></div>
       <div class="pcard"><h3>Challenge a friend <span class="live">Works now</span></h3><p>Every game you finish gives you a challenge code. Send it to a friend. When they paste it on the home screen, they get the exact same questions in the same order, and they see the score to beat.</p>
       <div class="pmk"><select id="pMode"></select><select id="pReg"></select><button class="btn pri" id="pMake">Make a code</button></div><div id="pOut"></div></div>
-      <div class="pcard dim"><h3>Party rooms <span class="soon">Coming soon</span></h3><p>Like Jackbox: one screen hosts the map, and everyone joins from their phone with a 4-letter room code. Everyone gets the same question at once and races to answer. Fastest correct answer scores the most, and a live scoreboard updates between rounds.</p>
-      <ol class="psteps"><li>Host picks a mode and region and shares the room code</li><li>Friends join on their phones and pick a name</li><li>Same seeded questions for everyone, scored on speed and accuracy</li><li>Leaderboard after every round, winner at the end</li></ol></div>
+      <div class="pcard" id="tgCardMenu"><h3>Together <span class="live">Play live</span></h3><p>One person hosts, friends join from their phones with a 4-letter code or QR code, and everyone plays the same rounds with a live scoreboard. Up to 10 players. Needs internet.</p>
+      <div class="ract"><button class="btn pri" id="tgHost">Host a game</button><button class="btn" id="tgJoin">Join with a code</button></div></div>
     </div>
+    <div class="scr" id="sTogether"></div>
   </div>
 </section>
 
@@ -137,6 +139,7 @@
 <script src="js/features/explore3d-measure.js"></script>
 <script src="js/sound/ambience.js"></script>
 <script src="js/features/expedition.js"></script>
+<script src="js/features/together.js"></script>
 <script src="js/boot.js"></script>
 </body>
 </html>

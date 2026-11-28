@@ -97,7 +97,7 @@ function bindMap(){
   const tip=$('#tip');
   gW.selectAll('path.c,circle.dot').on('click',function(e,f){if(this.classList.contains('out'))return;onPick(f.id,e)})
   .on('mousemove',function(e,f){const i=INFO[f.id];if(!i||this.classList.contains('out')){tip.style.opacity=0;return}
-    const reveal=MODE==='explore'||(G&&(G.done.has?.(f.id)||G.found?.has(f.id)))||!i.quiz&&$('#optTerr').checked||(G&&G.click&&document.documentElement.dataset.diff==='easy'&&!['type','nameit','outline','blind','satellite'].includes(G.type));
+    const reveal=MODE==='explore'||(G&&(G.done.has?.(f.id)||G.found?.has(f.id)))||!i.quiz&&$('#optTerr').checked||(G&&G.click&&document.documentElement.dataset.diff==='easy'&&!['type','nameit','outline','blind','satellite','tg'].includes(G.type));
     if(!reveal){tip.style.opacity=0;return}
     tip.innerHTML=flagImg(i.c2)+esc(i.name)+(i.sov&&!i.quiz?` <small style="color:var(--mute)">(${esc(i.sov)})</small>`:'');
     const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8);tip.style.left=x+'px';tip.style.top=(e.clientY+16)+'px';tip.style.opacity=1})

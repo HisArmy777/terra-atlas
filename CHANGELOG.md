@@ -3,6 +3,12 @@
 Newest first. Each entry: what changed, which files, anything left unfinished.
 
 
+## 2026-11-27: Together mode (published)
+- Live rooms on the Party screen: host or join with a 4-letter code or QR code, up to 10 players. Pin the Country, Flag Finder, Capital Hunt rounds and a Name Them All race, with rivals as locator globes (tap to enlarge), live scores, results and Play again. ?party opens the Party screen.
+- Files: js/features/together.js, css/together.css, js/firebase-config.js, js/vendor/qrcode.js, index.html, js/map.js, js/features/hud.js, icons/terra.ico; rules added under "ta" in quiz-board/firebase/database.rules.json (not committed there, not pasted into Firebase).
+- Checked: three players in one browser with a stand-in server (all four games, 10-player room, rejoin, host leaving), computer and phone sizes.
+- Left unfinished: never run against the real Firebase server; not tried on real phones or with a phone keyboard open.
+
 ## 2026-11-27: Last phone fixes
 - Phones sideways: long country names wrap inside the question card, and the streak meter stays in its column.
 - Space on phones: an open info card is no longer covered by the caption or the zoom buttons.

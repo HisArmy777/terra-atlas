@@ -16,5 +16,5 @@ const phone=()=>innerWidth<=600;
 new MutationObserver(()=>{const h=$("#prompt .hints");if(!h||!phone()||h.previousElementSibling?.classList.contains("hintq"))return;const b=document.createElement("button");b.className="hintq";b.textContent="?";b.title="Hints";b.onclick=e=>{e.stopPropagation();h.classList.toggle("open")};h.before(b)}).observe($("#prompt"),{childList:true});
 document.addEventListener("click",e=>{const h=$("#prompt .hints.open");if(h&&!e.target.closest(".hints,.hintq"))h.classList.remove("open")});
 let fitTop=0;HOOK.noteFit=t=>{fitTop=t};
-new ResizeObserver(()=>{if(!G||MODE!=='game'||hud.classList.contains('collapsed'))return;const t=HOOK.mapTop();if(t&&t>fitTop+12&&K<1.05){fitTop=t;setProjection(REG);render();regionClasses();G.paint?.()}}).observe(hud);
+new ResizeObserver(()=>{if(!G||MODE!=='game'||stage.classList.contains('tg')||hud.classList.contains('collapsed'))return;const t=HOOK.mapTop();if(t&&t>fitTop+12&&K<1.05){fitTop=t;setProjection(REG);render();regionClasses();G.paint?.()}}).observe(hud);
 }

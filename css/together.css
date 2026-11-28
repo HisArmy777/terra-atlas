@@ -1,0 +1,120 @@
+/* ---------- Together mode (js/features/together.js): room screens and the live screen with rival locator globes.
+   Uses the tokens from design.css. ---------- */
+
+/* menu screens */
+.tg-f{display:flex;flex-direction:column;gap:4px;margin:0 0 12px;font:700 14px var(--fh)}
+.tg-f[hidden],#tgR[hidden],#tgT[hidden]{display:none}
+#sTogether .tg-f input,#sTogether .tg-f select{height:44px;width:100%;font:600 16px var(--fu);padding:0 12px}
+#sTogether .tg-codein{font:800 28px var(--fh)!important;letter-spacing:.2em;text-transform:uppercase}
+.tg-check{display:flex;align-items:center;gap:9px;margin:0 0 12px;font:600 14px var(--fu)}
+.tg-check input{width:20px;height:20px}
+.tg-err{color:var(--bad);font:600 14px var(--fu);margin:0 0 8px}.tg-err:empty{display:none}
+.tg-share{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.tg-share>div:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.tg-share .it{font:italic 400 14px var(--fl);color:var(--mute)}
+.tg-code{font:800 54px/1 var(--fh);letter-spacing:.12em}
+.tg-qr{width:150px;height:150px;background:#fff;border:var(--bw) solid var(--ink);border-radius:var(--r);padding:6px;flex:none}
+.tg-qr svg{display:block;width:100%;height:100%}
+.tg-sum{margin:10px 0 0;font:italic 400 15px var(--fl);color:var(--mute)}
+.tg-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.tg-row i{width:28px;height:28px;border-radius:50%;border:var(--bw) solid var(--ink);display:grid;place-items:center;font:800 14px var(--fh);font-style:normal}
+.tg-row b{font:700 17px var(--fh);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tg-row small{font:italic 400 13px var(--fl);color:var(--mute)}
+.tg-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:16px 10px;margin:12px 0 4px}
+.tg-res{text-align:center;order:0}
+.tg-res>svg{width:130px;height:130px;margin:0 auto 6px;display:block}
+.tg-res b{display:block;font:800 17px var(--fh)}
+.tg-res span{font:italic 400 13px var(--fl);color:var(--mute)}
+.tg-res.me b{background:var(--c-sun);border-radius:99px;display:inline-block;padding:0 10px}
+.tg-res.me span{display:block}
+
+/* the globe */
+.tg-globe{overflow:visible}
+.tg-globe .sea{fill:var(--c-sea)}
+.tg-globe .grat{fill:none;stroke:#fff;stroke-opacity:.5;stroke-width:1}
+.tg-globe .land{fill:var(--c-land);stroke:var(--ink);stroke-width:.8}
+.tg-globe .land.on{fill:var(--pc,var(--c-found))}
+.tg-globe .rimbg{fill:none;stroke:var(--paper);stroke-width:10}
+.tg-globe .rim{fill:none;stroke:var(--pc,var(--c-found));stroke-width:10;stroke-dasharray:0 600;transition:stroke-dasharray .5s}
+.tg-globe .edge{fill:none;stroke:var(--ink);stroke-width:3}
+.tg-globe .edge.out{stroke-width:2}
+.tg-globe .cap{font:italic 600 19px var(--fl);fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:6px;stroke-linejoin:round;text-anchor:middle}
+
+/* live screen */
+#tg{display:none}
+#stage.tg #tg{display:block}
+#stage.tg #hud,#stage.tg #xloc,#stage.tg #fglobe,#stage.tg #factc,#stage.tg-race #zoomer{display:none!important}
+#stage.tg path.c.tgpick,#stage.tg circle.dot.tgpick{fill:var(--c-sun)!important}
+.tg-brand{position:absolute;left:20px;top:20px;z-index:6;font:800 20px var(--fh);background:var(--paper);border:var(--bw) solid var(--ink);border-radius:var(--r);box-shadow:var(--print);padding:6px 13px}
+.tg-brand em{font-style:normal;color:var(--c-papaya)}
+.tg-card{position:absolute;left:50%;translate:-50% 0;top:18px;z-index:6;width:min(560px,calc(100vw - 420px));display:flex;align-items:center;gap:16px;background:var(--paper);border:var(--bw) solid var(--ink);border-radius:var(--r);box-shadow:var(--print);padding:11px 18px}
+.tg-ring{width:76px;height:76px;flex:none;border-radius:50%;border:var(--bw) solid var(--ink);display:grid;place-items:center;background:conic-gradient(var(--c-papaya) var(--p,0%),rgba(31,42,68,.12) 0)}
+.tg-ring b{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;border:var(--bw) solid var(--ink);background:var(--paper);font:800 20px var(--fh);font-variant-numeric:tabular-nums}
+.tg-mid{flex:1;min-width:0;text-align:center}
+.tg-ask{font:italic 400 15px var(--fl);color:var(--mute)}
+.tg-big{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font:800 clamp(24px,3vw,38px)/1.06 var(--fh)}
+.tg-flag{height:26px;border:var(--bw) solid var(--ink);border-radius:4px}
+.tg-bigflag{height:62px;max-width:100%;border:var(--bw) solid var(--ink);border-radius:6px;margin-top:4px}
+#tg input#tgType{width:100%;height:44px;font:700 20px var(--fh);padding:0 12px;margin:4px 0;user-select:text}
+.tg-streak{display:flex;gap:3px;align-items:center;justify-content:center;margin-top:4px;font:700 13px var(--fh);color:var(--bad)}
+.tg-streak span{margin-right:5px}
+.tg-streak i{width:13px;height:8px;border:1.5px solid var(--ink);border-radius:2px;background:var(--paper)}
+.tg-streak i.on{background:var(--c-papaya)}
+.tg-score{flex:none;text-align:center;border-left:var(--bw) solid var(--line);padding-left:14px;min-width:70px}
+.tg-score b{display:block;font:800 36px/1 var(--fh);font-variant-numeric:tabular-nums}
+.tg-score small{font:italic 400 12px var(--fl);color:var(--mute)}
+#tg .tg-leave{position:absolute;left:20px;bottom:22px;z-index:7}
+#stage.tg #xticks{display:none}
+#stage.tg #zoomer,#stage.tg.xhasloc #zoomer{right:20px;bottom:20px}
+.tg-gap{position:absolute;left:128px;bottom:24px;z-index:6;font:700 14px var(--fh);background:var(--paper);border:var(--bw) solid var(--ink);border-radius:99px;box-shadow:var(--print-sm);padding:7px 14px;max-width:calc(100vw - 420px)}
+.tg-gap:empty{display:none}
+/* rival porthole globes: a column down the right side */
+.tg-rivals{position:absolute;right:20px;top:20px;bottom:196px;z-index:5;display:flex;flex-direction:column;flex-wrap:wrap-reverse;justify-content:flex-start;align-content:flex-start;gap:14px 12px;pointer-events:none}
+#stage.tg-race .tg-rivals{bottom:20px}
+.tg-rival{pointer-events:auto;position:relative;background:none;border:0;padding:0;width:150px;cursor:pointer;color:var(--ink)}
+.tg-rivals[data-n=some] .tg-rival{width:116px}
+.tg-rivals[data-n=many] .tg-rival{width:96px}
+.tg-rival svg{display:block;width:100%;height:auto;padding:12px 0 0}
+.tg-tag{display:none}
+.tg-lead{display:none;position:absolute;left:50%;bottom:-6px;translate:-50% 0;white-space:nowrap;font:700 12px var(--fh);background:var(--c-sun);border:var(--bw) solid var(--ink);border-radius:99px;box-shadow:var(--print-sm);padding:1px 9px}
+.tg-rival.lead .tg-lead{display:block}
+.tg-rival.done::after{content:"";position:absolute;right:14%;top:22%;width:18px;height:18px;border-radius:50%;background:var(--c-found);border:var(--bw) solid var(--ink)}
+.tg-zoom{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(31,42,68,.45)}
+.tg-zoom[hidden]{display:none}
+.tg-zbox{display:flex;flex-direction:column;align-items:center;gap:12px;background:var(--paper);border:var(--bw) solid var(--ink);border-radius:var(--r);box-shadow:var(--print);padding:18px}
+.tg-zbox svg{width:min(70vw,60vh,420px);height:auto}
+.tg-zbox b{font:800 22px var(--fh)}
+
+/* phones: card on top, rivals in a row under it, map, type box above the keyboard */
+@media(max-width:760px){
+  .tg-brand,.tg-gap,.tg-streak{display:none}
+  .tg-card{left:8px;right:8px;top:8px;translate:none;width:auto;gap:9px;padding:8px 10px;flex-wrap:wrap}
+  .tg-ring{width:46px;height:46px}.tg-ring b{width:34px;height:34px;font-size:14px}
+  .tg-ask{font-size:12.5px}.tg-big{font-size:21px}.tg-flag{height:18px}.tg-bigflag{height:44px}
+  .tg-score{min-width:0;padding-left:8px}.tg-score b{font-size:24px}.tg-score small{font-size:11px;display:block;max-width:64px;line-height:1.15}
+  #tg .tg-leave{position:static;min-height:34px;height:34px;padding:0 10px;font-size:13px}
+  .tg-rivals,#stage.tg-race .tg-rivals{left:0;right:0;top:var(--rtop,86px);bottom:auto;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:2px 10px 6px;pointer-events:auto;scrollbar-width:none}
+  .tg-rivals .tg-rival,.tg-rivals[data-n] .tg-rival{width:72px;flex:none}
+  .tg-rival svg{padding:0}.tg-rival .cap{display:none}
+  .tg-rival .tg-tag{display:block;margin-top:3px;font:700 11.5px var(--fh);background:var(--paper);border:1.5px solid var(--ink);border-radius:99px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+  .tg-rival.lead .tg-tag{background:var(--c-sun)}
+  .tg-rival .tg-lead{display:none!important}
+  .tg-typebar{position:absolute;left:8px;right:8px;bottom:calc(var(--kb,0px) + 10px);z-index:7;background:var(--paper);border:var(--bw) solid var(--ink);border-radius:var(--r);box-shadow:var(--print);padding:3px 8px}
+  #stage.tg #zoomer{right:10px;bottom:14px}
+}
+/* phones sideways */
+@media(max-height:500px) and (orientation:landscape){
+  .tg-brand,.tg-gap,.tg-streak{display:none}
+  .tg-card{left:12px;translate:none;top:12px;width:min(470px,calc(100vw - 210px));gap:10px;padding:6px 10px}
+  .tg-ring{width:52px;height:52px}.tg-ring b{width:38px;height:38px;font-size:15px}
+  .tg-big{font-size:22px}.tg-bigflag{height:40px}.tg-ask{font-size:12.5px}
+  #tg input#tgType{height:36px;font-size:17px;margin:0}
+  .tg-score b{font-size:24px}
+  #tg .tg-leave{left:12px;bottom:12px}
+  .tg-rivals,#stage.tg-race .tg-rivals{top:8px;bottom:8px;right:10px;gap:4px 6px}
+  .tg-rivals .tg-rival,.tg-rivals[data-n] .tg-rival{width:92px}
+  .tg-rivals[data-n=many] .tg-rival{width:70px}
+  .tg-rival .tg-lead{display:none!important}
+  #stage.tg #zoomer{left:104px;right:auto;bottom:12px;flex-direction:row}
+}
+@media(prefers-reduced-motion:reduce){.tg-globe .rim{transition:none}}
