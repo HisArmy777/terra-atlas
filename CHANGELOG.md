@@ -3,6 +3,14 @@
 Newest first. Each entry: what changed, which files, anything left unfinished.
 
 
+## 2026-11-27: Phone fixes and the hidden points pop
+- Fixed the "+points" pop hiding behind the locator globe near the bottom-right corner: it now sits just above the globe, and stays on screen at the edges.
+- Phone portrait: hub header buttons no longer overlap; the question card fits at 360 px and long country names wrap; the map can be zoomed out to see the whole region; Space toolbar buttons keep their shape.
+- Phone sideways: the hub shows the globe on the left and the menu list on the right (it used to pile up), the question card is shorter, and the Explore 3D panel no longer covers the back button.
+- Explore 3D: city names are readable again (they were navy on the dark globe); tool panels sit over the imagery credit.
+- Files: js/features/expedition.js, js/map.js, js/menu/hub.js, js/globe.js, css/design.css, css/features.css.
+- Checked in headless Edge with emulated phones (390x844, 844x390, 360x800, 800x360) and desktop 1280x800. Still to check by hand on a real phone: pinch zoom, sound, install and offline, notch areas, browser bars.
+
 ## 2026-11-27: Published on GitHub Pages
 - Live at https://hisarmy777.github.io/terra-atlas/ (public repo HisArmy777/terra-atlas, main branch). Only the game, its tests and this changelog are uploaded.
 - Files: .gitignore, .nojekyll.

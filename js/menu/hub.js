@@ -6,7 +6,9 @@ const SHORT={pin:'Pin the Country',type:'Name Them All',nameit:'Name It',outline
 const CONT=['europe','africa','asia','samerica','namerica','oceania'];
 function contOf(i){if(!i)return null;const t=i.tags||[];return CONT.find(c=>t.includes(c))||null}
 function bestOf(k){const best=store.get('best',{});const bk=Object.keys(best).filter(x=>x.startsWith(k+'|'));if(!bk.length)return null;const b=best[bk.sort((a,b2)=>best[b2].t-best[a].t)[0]];return bestLabel(k,b)}
-const isMob=()=>innerWidth<=760;
+/* phones: narrow, or turned sideways (wide but very short) */
+const shortLand=()=>innerHeight<=500&&innerWidth>innerHeight;
+const isMob=()=>innerWidth<=760||shortLand();
 function bubHTML(k,c,x,y,i){const m=MODES.find(z=>z.k===k);const t=tried();const dis=k==='weak'&&weakList(MREG).length<3&&weakList('world').length<3;
   return `<button class="bub ${t.has(k)?'':'new'} ${dis?'dis':''}" data-m="${k}" style="--c:${c};${x!=null?`left:${x}px;top:${y}px;`:''}--d:${(i*37)%600}ms;--b:${-(i*0.71)%6}s"><span class="bc"><svg viewBox="0 0 24 24">${m.ic}</svg></span><span class="bl">${esc(SHORT[k]||m.t)}</span></button>`}
 function regBubHTML(k,R,c,x,y,i){const n=quizList(k).length;return `<button class="bub reg" data-r="${k}" style="--c:${c};${x!=null?`left:${x}px;top:${y}px;`:''}--d:${(i*37)%600}ms;--b:${-(i*0.71)%6}s"><span class="bc rc2">${thumb(k)}</span><span class="bl">${esc(R.short||R.name)}<small>${n}</small></span></button>`}
@@ -24,7 +26,7 @@ function cluster(items,zone,side,g,cellW,cellH){const out=[];const zw=zone[2]-zo
   return {pos:out,top:y0}}
 function hubZones(){const W=innerWidth,H=innerHeight,g=gLayout('sHub'),gap=30,top=78;
   return{g,TL:[16,top+26,g.cx-g.r-gap,g.cy-14],BL:[16,g.cy+30,g.cx-g.r-gap,H-12],TR:[g.cx+g.r+gap,top+26,W-16,g.cy-14],BR:[g.cx+g.r+gap,g.cy+30,W-16,H-12],B:[g.cx-g.r*1.15,g.cy+g.r+18,g.cx+g.r*1.15,H-8],T:[g.cx-g.r*1.3,top-6,g.cx+g.r*1.3,g.cy-g.r-12]}}
-function drawHub(){const hs=$('#hstage');if(!hs)return;HOOK.beacon?.();try{gMedal=HOOK.medals?.()||null;if(!gCaps)gCaps=LIST.filter(i=>i.capLL&&i.quiz).map(i=>i.capLL)}catch(e){}const mob=isMob();$('#sHub').classList.toggle('mob',mob);if(mob){const g=gLayout('sHub');const tp=Math.round(g.cy+g.r+12);hs.style.top=(HUB.st==='regions'?tp+62:tp)+'px';$('#rgHead').style.top=(tp-4)+'px'}else{hs.style.top='';$('#rgHead').style.top=''}$('#sHub').dataset.st=HUB.st;
+function drawHub(){const hs=$('#hstage');if(!hs)return;HOOK.beacon?.();try{gMedal=HOOK.medals?.()||null;if(!gCaps)gCaps=LIST.filter(i=>i.capLL&&i.quiz).map(i=>i.capLL)}catch(e){}const mob=isMob();$('#sHub').classList.toggle('mob',mob);if(mob){const g=gLayout('sHub');const tp=shortLand()?98:Math.round(g.cy+g.r+12);hs.style.top=(HUB.st==='regions'?tp+62:tp)+'px';$('#rgHead').style.top=(tp-4)+'px'}else{hs.style.top='';$('#rgHead').style.top=''}$('#sHub').dataset.st=HUB.st;
   const LV=HOOK.level?.()||{l:1,rank:'Tourist',xp:0,from:0,to:80,coins:0},CS=HOOK.careerSummary?.()||{tot:0,ch:'Europe',idx:1},sy=HOOK.sync?.(),st=HOOK.homeStats?.()||{};
   $('#hubPills').innerHTML=`<span class="pill lv" title="${LV.xp} XP"><b>${LV.l}</b>${esc(LV.rank)}<i style="--p:${Math.round((LV.xp-LV.from)/(LV.to-LV.from)*100)}%"></i></span><span class="pill"><i class="coin"></i>${LV.coins}</span><span class="pill sync ${sy==='cloud'?'on':''}" title="${sy==='cloud'?'Your progress is saved to your claude.ai account and syncs across devices':'Progress is saved in this browser'}">${sy==='cloud'?'Cloud saved':'Saved here'}</span>`;
   const last=store.get('last',{m:'pin',r:'world'});

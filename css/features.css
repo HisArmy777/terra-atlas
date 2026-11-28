@@ -326,7 +326,7 @@ html.mwsky #gstars{background:linear-gradient(115deg,transparent 30%,rgba(190,20
 .e3x.country{font:600 13px var(--fd);letter-spacing:.14em;text-transform:uppercase;color:rgba(244,239,228,.9)}
 .e3x.state{font:500 10.5px var(--fu);letter-spacing:.12em;text-transform:uppercase;color:rgba(244,239,228,.72)}
 .e3x.county{font:italic 400 11px var(--fl);color:rgba(233,214,168,.78)}
-.e3x.city{font:600 12px var(--fu);color:var(--ink)}
+.e3x.city{font:600 12px var(--fu);color:#fffaf0}
 .e3x.city::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#f4efe4;margin-right:5px;vertical-align:1px;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
 .e3x.town{font-weight:500;font-size:11px;color:rgba(244,239,228,.86)}
 .e3x.town::before{width:4px;height:4px;background:rgba(244,239,228,.8)}

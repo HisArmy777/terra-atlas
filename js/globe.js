@@ -1,7 +1,7 @@
 /* ---------- globe ---------- */
 const cv=$('#globe'),ctx=cv.getContext('2d');let gMedal=null,gCaps=null,gbLand,gMesh,gRot=[-10,-18],gTarget=null,gFeats,gHi=new Set(),gPath,gProj,gL={cx:0,cy:0,r:0},gLT=null,gSpin=0,rings=[];
 const stars=Array.from({length:200},(_,k)=>({x:Math.random(),y:Math.random(),r:Math.random()*1.2+.25,p:Math.random()*6.28,tw:k<18}));
-function gLayout(s){const w=innerWidth,h=innerHeight,mob=w<=860;if(s==='sTitle')return{cx:w/2,cy:h*.54,r:Math.min(w*.42,h*.32)};if(s==='sHub')return w<=760?{cx:w/2,cy:98+Math.min(w*.31,h*.15),r:Math.min(w*.31,h*.15)}:{cx:w/2,cy:h*.49,r:Math.min(h*.28,w*.18)};return mob?{cx:w/2,cy:Math.min(h*.17,w*.36),r:Math.min(w*.3,h*.135)}:{cx:w*.25,cy:h*.53,r:Math.min(w*.215,h*.38)}}
+function gLayout(s){const w=innerWidth,h=innerHeight,mob=w<=860;if(s==='sTitle')return{cx:w/2,cy:h*.54,r:Math.min(w*.42,h*.32)};if(s==='sHub'&&h<=500&&w>h)return{cx:w*.22,cy:h*.62,r:Math.min(w*.17,h*.3)};if(s==='sHub')return w<=760?{cx:w/2,cy:98+Math.min(w*.31,h*.15),r:Math.min(w*.31,h*.15)}:{cx:w/2,cy:h*.49,r:Math.min(h*.28,w*.18)};return mob?{cx:w/2,cy:Math.min(h*.17,w*.36),r:Math.min(w*.3,h*.135)}:{cx:w*.25,cy:h*.53,r:Math.min(w*.215,h*.38)}}
 function gMove(s,ms=1300){const to=gLayout(s);if(!gL.r||RMD===0){gL=to;gLT=null;return}gLT={a:{...gL},b:to,t0:performance.now(),ms}}
 function gBurst(){const t=performance.now();gSpin=9;for(let k=0;k<4;k++)rings.push({t0:t+k*140})}
 const GDPR=()=>Math.min(devicePixelRatio||1,1.5),GRAT=d3.geoGraticule10(),scv=$('#gstars'),sctx=scv.getContext('2d');let GSIDE=0;

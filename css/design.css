@@ -406,7 +406,7 @@ body.inspace #menu,body.inspace2 #menu{background:#0d1630!important}
 #stage.on #prompt.xp>.p-row>span:first-child:not(.xscore),#stage.on #prompt.xp>.p-row>.xscore+span,#stage.on #prompt.xp>.p-row>.combo,#stage.on #prompt.xp>.bar{display:none}
 .xscore b{display:block}
 #stage.on #hud.collapsed #prompt.xp>.p-big{display:flex}
-@media(max-width:760px){
+@media(max-width:760px),(max-height:500px){
   #stage.on #hud #prompt.xp{grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:8px}
   #stage.on #prompt.xp>.xring{width:48px;height:48px;grid-row:1/span 2}
   .xring>div{width:36px;height:36px}.xring b{font-size:15px}.xring small{display:none}
@@ -420,3 +420,35 @@ body.inspace #menu,body.inspace2 #menu{background:#0d1630!important}
 @media(max-width:760px){#stage.on #prompt.xp>.p-row>span:has(.lives){display:inline}}
 /* a filter on the card would pull the fixed hint buttons up onto it (the pause screen dims everything anyway) */
 #stage.on #hud #prompt{filter:none}
+
+/* ---------- phone fixes ---------- */
+/* narrow phones: the streak meter stays inside its column of the question card */
+@media(max-width:480px){.xstreak{gap:4px;font-size:11.5px;white-space:nowrap;min-width:0}.xstreak svg{width:14px;height:14px}.xseg{gap:1.5px}.xseg i{width:7px;border-width:1px}}
+/* hub header: icon buttons clear both the title and the settings button */
+@media(max-width:430px){#sHub.mob .htop .logo{font-size:17px;padding:5px 8px;gap:5px}#sHub.mob .hact{right:72px;gap:3px}#sHub.mob .hact .mini{width:32px;height:36px}}
+/* Space: toolbar buttons keep their own height instead of stretching into ovals */
+@media(max-width:600px){.s2btns{align-items:center}.s2btns>#s2help{min-width:38px}}
+/* Explore 3D: the tool panel sits over the imagery credit, and the credit stays readable */
+.e3panel{z-index:4}
+@media(max-width:600px){.e3cred{font-size:10px;line-height:1.25}}
+/* phones held sideways: globe on the left, the menu list on the right, a shorter question card, panels that fit */
+@media(max-height:500px) and (orientation:landscape){
+  #sHub.mob #hstage{left:42%}
+  #sHub.mob[data-st="regions"] #rgHead{left:42%}
+  #stage.on #prompt.xp>.p-ask{display:none}
+  #stage.on #prompt.xp>.p-big{grid-row:1}
+  .e3panel{max-height:calc(100% - 70px);overflow-y:auto}
+}
+/* small phones (360 px): tighter question card so the flag, streak and score each keep their room */
+@media(max-width:380px){
+  #stage.on #hud #prompt.xp{column-gap:5px}
+  #stage.on #prompt.xp>.xring{width:38px;height:38px}.xring>div{width:28px;height:28px}.xring b{font-size:13px}
+  #stage.on #prompt.xp>.p-big{font-size:17px;gap:5px}
+  #stage.on #prompt.xp .xflag{flex:none;height:15px!important;width:auto}
+  .xstreak{font-size:11px}.xstreak svg{display:none}.xseg i{width:5px}
+  #stage.on #prompt.xp>.p-row{font-size:12px}
+}
+/* Space: toolbar wraps onto a second line instead of squeezing buttons together */
+@media(max-width:600px){.s2btns{flex-wrap:wrap!important;overflow:visible!important}.s2btns>*{flex:none}}
+/* long country names wrap onto a second line on phones instead of being cut off */
+@media(max-width:600px){#stage.on #hud #prompt.xp>.p-big{white-space:normal;overflow:visible;text-overflow:clip;max-width:100%;line-height:1.1;flex-wrap:wrap}}

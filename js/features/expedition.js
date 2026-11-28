@@ -57,6 +57,12 @@ function watch(g){
 const screen=p=>{const q=typeof p==='string'?FBY[p]?.lp:p;return q?d3.zoomTransform(svg.node()).apply(q):null};
 let popAt=null,popN=0;
 function pop(id,n){popAt=id;popN=n;clearTimeout(popT);popT=setTimeout(()=>{popAt=null;draw()},1700)}
+/* up and right of the answer, kept on screen; if that lands on the locator globe, it sits just above the globe */
+function popSpot([px,py]){
+  const clamp=(v,hi)=>Math.max(34,Math.min(hi-34,v)),x=clamp(px+30,innerWidth);let y=clamp(py-30,innerHeight);
+  const r=loc.classList.contains('on')&&loc.getBoundingClientRect();
+  if(r&&x+32>r.left&&x-32<r.right&&y+26>r.top&&y-26<r.bottom)y=r.top-30;
+  return [x,y]}
 let lastMarks='';
 function drawMarks(){
   let h='';
@@ -64,7 +70,7 @@ function drawMarks(){
     const c=screen(found),m=screen(miss),p=screen(popAt);
     if(c){const [x,y]=c;h+=`<g class="xrose" transform="translate(${x},${y})"><circle r="13"/>${[0,90,180,270].map(a=>`<path transform="rotate(${a})" d="M0-17V-10"/>`).join('')}${[45,135,225,315].map(a=>`<path transform="rotate(${a})" d="M0-13V-10.5"/>`).join('')}</g>`}
     if(m){if(c)h+=`<path class="xline" d="M${c[0]},${c[1]}L${m[0]},${m[1]}"/>`;h+=`<circle class="xdot" cx="${m[0]}" cy="${m[1]}" r="5"/>`}
-    if(p)h+=`<g transform="translate(${p[0]+30},${p[1]-30})"><g class="xpop"><rect x="-29" y="-15" width="58" height="28" rx="9"/><text y="6">+${popN}</text></g></g>`;
+    if(p){const [x,y]=popSpot(p);h+=`<g transform="translate(${x},${y})"><g class="xpop"><rect x="-29" y="-15" width="58" height="28" rx="9"/><text y="6">+${popN}</text></g></g>`}
   }
   if(h!==lastMarks){lastMarks=h;marks.innerHTML=h}
 }
