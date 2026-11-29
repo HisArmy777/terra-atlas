@@ -86,7 +86,7 @@
 .tg-zbox b{font:800 22px var(--fh)}
 
 /* phones: card on top, rivals in a row under it, map, type box above the keyboard */
-@media(max-width:760px){
+@media(max-width:760px) and (min-height:501px),(max-width:760px) and (orientation:portrait){
   .tg-brand,.tg-gap,.tg-streak{display:none}
   /* keyboard open: follow the visible part of the screen and give the map the room */
   #tg.kb .tg-card{top:calc(var(--vvt,0px) + 6px)}#tg.kb .tg-rivals{top:calc(var(--rtop,86px) + var(--vvt,0px))}

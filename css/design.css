@@ -505,3 +505,16 @@ button,a,select,label{touch-action:manipulation}
 /* a hidden menu must never catch taps meant for the game (hub bubbles used to sit invisibly on top) */
 #menu.off,#menu.off *{pointer-events:none!important}
 #hud .ktag,#prompt .ktag{font-size:12px}
+/* small phones held sideways: tool buttons on the first line, the question card full width under them */
+@media(max-height:500px) and (max-width:760px) and (orientation:landscape){
+  #stage.on #hud:not(.collapsed){flex-wrap:wrap;justify-content:flex-end;padding:12px 14px 4px;gap:6px}
+  #stage.on #hud:not(.collapsed) .brand{margin-right:auto}
+  #stage.on #hud:not(.collapsed) #pcol{margin-right:0}
+  #stage.on #hud:not(.collapsed) #prompt{order:9;flex:0 0 100%;max-width:100%;margin:0;padding-top:5px;padding-bottom:9px}
+  #stage.on #prompt .choices{width:100%}
+  #stage.on #hud #prompt:has(>.ans){grid-template-columns:minmax(0,1fr)}
+  #stage.on #hud #prompt:has(>.ans) .p-ask{max-width:100%}
+  #stage.on #hud #prompt:has(>.ans) .p-row{grid-column:1;grid-row:auto;flex-direction:row;justify-content:center;gap:14px;border:0;padding:0}
+  #stage.on #prompt .hints{display:flex;gap:6px;justify-content:center}
+  #stage.on #prompt .hint{white-space:nowrap}
+}

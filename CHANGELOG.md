@@ -8,6 +8,8 @@ Newest first. Each entry: what changed, which files, anything left unfinished.
 - New US States category on the home screen: Pin the States, Name the States, Name That State, State Shapes, State Capital Quiz and Hunt, Speedrun, Survival, Hot & Cold, Explore, and "Play states with friends". Party rooms can use the states map (Pin, Capital Hunt, Name the States). 50 states; Washington, D.C. is drawn but not asked.
 - Also fixed: the Explore panel close mark was invisible; zoom buttons covered the found list in Name Them All.
 - Files: js/features/together.js, polish.js, lazy.js, js/boot.js, core.js, map.js, extras.js, js/menu/menu.js, categories.js, hub.js, js/game/frame.js, results.js, js/modes/pin.js, name-all.js, name-it.js, css/design.css, css/together.css.
+- Small phones held sideways: the question card, answer buttons and tool buttons no longer overlap, and the party Leave button is back in place.
+- Checked: three-player party games with a stand-in server and a real two-browser states game on the live site; every game mode started and played for several moves at phone size; the self-test found no errors.
 - Left unfinished: not tried on real phones. The game still runs on the host's phone, so it waits if that phone leaves the app.
 
 
