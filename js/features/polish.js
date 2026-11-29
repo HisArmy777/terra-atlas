@@ -71,12 +71,12 @@ tipBtn.onclick=()=>{const k=G?.mode||$('#stage').dataset.mode;if(tipBox.classLis
 /* ===== real pause ===== */
 const pov=document.createElement('div');pov.id='pauseov';pov.innerHTML='<div class="glass"><b>Paused</b><small>The clock is stopped.</small><div class="ract"><button class="btn pri" id="pRes">Resume</button><button class="btn" id="pQuit">Menu</button></div></div>';$('#stage').appendChild(pov);
 let paused=null;
-function pause(){if(!G||paused||MODE!=='game')return;paused={at:Date.now(),g:G};clearInterval(G.iv);if(G.type==='speedq'){G.cleanup?.()}pov.classList.add('on');document.documentElement.classList.add('paused')}
+function pause(){if(!G||paused||MODE!=='game'||G.mode==='together')return;paused={at:Date.now(),g:G};clearInterval(G.iv);if(G.type==='speedq'){G.cleanup?.()}pov.classList.add('on');document.documentElement.classList.add('paused')}
 function resume(){if(!paused)return;const g=paused.g,d=Date.now()-paused.at;paused=null;pov.classList.remove('on');document.documentElement.classList.remove('paused');if(G!==g)return;
   G.t0+=d;if(G.deadline)G.deadline+=d;G.iv=setInterval(()=>G.tick?.(),250);if(G.type==='speedq')G.show?.()}
 HOOK.pause=pause;HOOK.resume=resume;HOOK.isPaused=()=>!!paused;
 pauseBtn.onclick=()=>paused?resume():pause();$('#pRes').onclick=resume;$('#pQuit').onclick=()=>{paused=null;pov.classList.remove('on');document.documentElement.classList.remove('paused');goMenu()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&MODE==='game'&&!['zen','hotseat'].includes(G.mode))pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&MODE==='game'&&!['zen','hotseat','together'].includes(G.mode))pause()});
 window.addEventListener('keydown',e=>{if(e.target.matches?.('input,select,textarea'))return;
   if(e.key==='p'||e.key==='P'){if(paused)resume();else pause();e.preventDefault();e.stopImmediatePropagation();return}
   if(paused){if(e.key==='Escape'||e.key===' '||e.key==='Enter'){resume();}e.preventDefault();e.stopImmediatePropagation()}},true);
@@ -102,10 +102,10 @@ function typeForgive(){const tin=$('#tin');if(!tin||!G)return;const ids=G.items;
   const land=gLand.node();land.parentNode.insertBefore(hal.node(),land)}catch(e){}}}
 
 /* ===== momentum when panning the map ===== */
-{let last=null,vel=[0,0],raf=0,down=false;const node=svg.node();
-  node.addEventListener('pointerdown',e=>{down=true;cancelAnimationFrame(raf);last={x:e.clientX,y:e.clientY,t:performance.now()};vel=[0,0]});
+{let last=null,vel=[0,0],raf=0,down=false;const node=svg.node(),fingers=new Set();
+  node.addEventListener('pointerdown',e=>{if(e.isPrimary)fingers.clear();fingers.add(e.pointerId);down=fingers.size===1;cancelAnimationFrame(raf);last={x:e.clientX,y:e.clientY,t:performance.now()};vel=[0,0]});
   node.addEventListener('pointermove',e=>{if(!down||!last)return;const t=performance.now(),dt=Math.max(8,t-last.t);vel=[(e.clientX-last.x)/dt*16,(e.clientY-last.y)/dt*16];last={x:e.clientX,y:e.clientY,t}});
-  const up=()=>{if(!down)return;down=false;if(!last||performance.now()-last.t>80||SETG().rm)return;let [vx,vy]=vel;if(Math.hypot(vx,vy)<2)return;
+  const up=e=>{fingers.delete(e.pointerId);if(!down)return;down=false;if(!last||performance.now()-last.t>80||SETG().rm)return;let [vx,vy]=vel;if(Math.hypot(vx,vy)<2)return;
     const step=()=>{vx*=.9;vy*=.9;if(Math.hypot(vx,vy)<.3)return;svg.call(zoom.translateBy,vx/K,vy/K);raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
   node.addEventListener('pointerup',up);node.addEventListener('pointercancel',up);node.addEventListener('wheel',()=>cancelAnimationFrame(raf),{passive:true})}
 

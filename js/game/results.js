@@ -17,7 +17,7 @@ function finish(){
   const missed=g.noMissList?[]:done.filter(id=>g.type==='type'?!g.found.has(id):g.res[id]!==1).sort((a,b)=>INFO[a].name.localeCompare(INFO[b].name));
   const title=pct===100?'Flawless':pct>=90?'Superb':pct>=70?'Strong run':pct>=40?'Getting there':'Every map starts blank';
   $('#rcard').innerHTML=`<svg class="ring" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" stroke="rgba(31,42,68,.14)"/><circle class="fg" cx="75" cy="75" r="62" stroke-dasharray="${2*Math.PI*62}" stroke-dashoffset="${2*Math.PI*62}"/><text x="75" y="87">${big}</text></svg>
-  <h2>${title}</h2><div style="color:var(--mute)">${esc(MODES.find(m=>m.k===g.mode)?.t||'')} · ${esc(RG(g.reg).name)}${g.practice?' · practice':''}</div>
+  <h2>${title}</h2><div style="color:var(--mute)">${esc(modeIn(g.mode,g.reg)||MODES.find(m=>m.k===g.mode)?.t||'')} · ${esc(RG(g.reg).name)}${g.practice?' · practice':''}</div>
   <div class="rstats"><div><b>${label.split(' ')[0]}</b>${esc(label.split(' ').slice(1).join(' '))}</div><div><b>${clock(secs)}</b>time</div>${!g.practice&&(prev||nb)?`<div><b>${nb?clock(secs):clock(prev.t)}</b>${nb?'your new best run':'time on your best run'}</div>`:''}${!g.practice&&prev?`<div><b>${bestLabel(g.mode,prev)}</b>previous best</div>`:''}${g.bestCombo>=3?`<div><b>×${g.bestCombo}</b>best streak</div>`:''}</div>${g.extraHTML||''}
   ${nb&&!g.practice?'<div style="color:var(--ok);font-weight:800;margin-bottom:8px">New personal best</div>':''}
   ${g.beat!=null?`<div class="beat">${(lower?score<g.beat:score>g.beat)?'You beat your friend':score===g.beat?'Dead heat with your friend':'Your friend wins this one'}: you ${bestLabel(g.mode,{s:score,n})} vs friend ${bestLabel(g.mode,{s:g.beat,n})}</div>`:''}

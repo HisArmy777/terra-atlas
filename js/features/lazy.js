@@ -6,7 +6,7 @@ const getJSON=n=>fetch('data/'+n+'.json').then(r=>{if(!r.ok)throw new Error(n);r
 let admP=null,admReady=false;
 HOOK.admReady=()=>admReady;
 HOOK.loadAdmin=()=>admP||(admP=Promise.all([getJSON('admin'),getJSON('adminfo')]).then(([adm,adi])=>{
-  for(const a of adi){const e={id:a.id,name:a.n,adm:a.c,cap:a.cap?[a.cap]:[],sub:a.t,reg:ADMC[a.c].name,ll:a.ll,tags:[],alt:[],quiz:false};INFO[a.id]=e;ADM.push(e)}
+  for(const a of adi){const e={id:a.id,name:a.n,adm:a.c,cap:a.cap?[a.cap]:[],sub:a.t,reg:ADMC[a.c].name,ll:a.ll,tags:[],alt:[],quiz:false};INFO[a.id]=e;if(a.id!=='USA-DistrictofColumbia')ADM.push(e)}
   for(const f of topojson.feature(adm,adm.objects.admin).features){f.id=f.properties.id;f.c=INFO[f.id].adm;FBY[f.id]=f;ADMF.push(f)}
   for(const k in THUMB)if(k.startsWith('adm-'))delete THUMB[k];
   admReady=true;HOOK.admLoaded?.();if(!MODE)drawMenu();if($('#rsheet.on')&&PENDING)drawSheet(isAdm(MREG)?'a':'c')}).catch(e=>{admP=null;throw e}));

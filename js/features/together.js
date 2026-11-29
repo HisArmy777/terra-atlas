@@ -11,7 +11,17 @@ const ZOOM={world:1,africa:1.3,americas:1,namerica:1.3,samerica:1.4,europe:2.15,
 const q0=new URLSearchParams(location.search);
 const MOCK=['localhost','127.0.0.1'].includes(location.hostname)&&q0.has('mock'),SEAT=MOCK?q0.get('seat')||'':'';
 const SKEY='terra:tg'+SEAT;
-const sess={get(){try{return JSON.parse(sessionStorage.getItem(SKEY))}catch(e){return null}},set(v){try{v?sessionStorage.setItem(SKEY,JSON.stringify(v)):sessionStorage.removeItem(SKEY)}catch(e){}}};
+/* the room is remembered for 20 minutes, so a closed or reloaded tab gets back in */
+const sess={get(){try{const a=JSON.parse(sessionStorage.getItem(SKEY));if(a)return a;const b=JSON.parse(localStorage.getItem(SKEY));return b&&Date.now()-b.ts<12e5?b:null}catch(e){return null}},
+  set(v){try{if(v){const s=JSON.stringify({...v,ts:Date.now()});sessionStorage.setItem(SKEY,s);localStorage.setItem(SKEY,s)}else{sessionStorage.removeItem(SKEY);localStorage.removeItem(SKEY)}}catch(e){}}};
+const US='adm-USA';
+const modeName=(m,r)=>(r===US&&{pin:'Pin the States',race:'Name the States'}[m])||MODES_T[m];
+const regionList=()=>[[US,'US states'],...Object.entries(REGIONS).map(([k,r])=>[k,r.name])];
+const waiting=r=>isAdm(r)&&!HOOK.admReady?.();
+/* state ids are longer than the database rules allow, so rooms store a short number for them */
+const ordered=r=>quizList(r).map(i=>i.id).sort();
+const enc=id=>isAdm(meta().region)?'s'+ordered(meta().region).indexOf(id):id;
+const dec=k=>k&&isAdm(meta().region)?ordered(meta().region)[+String(k).slice(1)]||'':k||'';
 const T={net:null,code:'',host:false,name:'',room:null,off:null,iv:0,screen:'',stageKey:'',internal:false,busy:false,streak:0,lastFind:0,zoom:''};
 
 /* ================= network ================= */
@@ -43,7 +53,7 @@ const roster=()=>Object.entries(T.room?.players||{}).filter(([,p])=>p?.name).sor
 const colorOf=id=>{if(id===T.net?.uid)return '#b5d99c';const others=roster().filter(p=>p.id!==T.net.uid);return COLORS[Math.max(0,others.findIndex(p=>p.id===id))%COLORS.length]};
 const meta=()=>T.room?.meta||{};
 const poolFor=(mode,reg)=>{let ids=quizList(reg).map(i=>i.id);if(mode==='cappin'){const n={};ids.forEach(id=>{const c=norm(INFO[id].cap?.[0]||'');n[c]=(n[c]||0)+1});ids=ids.filter(id=>INFO[id].cap?.length&&n[norm(INFO[id].cap[0])]===1)}return ids};
-const foundOf=uid=>{const v=view(),m=meta();return Object.keys((m.mode==='race'?T.room?.found?.[v.key]?.[uid]:v.hits?.[uid])||{})};
+const foundOf=uid=>{const v=view(),m=meta();return m.mode==='race'?Object.keys(T.room?.found?.[v.key]?.[uid]||{}).map(dec).filter(Boolean):Object.keys(v.hits?.[uid]||{})};
 const scoreOf=uid=>meta().mode==='race'?foundOf(uid).length:view().scores?.[uid]||0;
 const ranked=()=>roster().map(p=>({...p,score:scoreOf(p.id)})).sort((a,b)=>b.score-a.score||a.k-b.k);
 const copy=t=>{try{navigator.clipboard.writeText(t).then(()=>toast('Link copied',1600),()=>toast('Select the link and copy it',2000))}catch(e){toast('Select the link and copy it',2000)}};
@@ -51,12 +61,12 @@ const joinURL=()=>location.origin+location.pathname+'?room='+T.code+(MOCK?'&mock
 
 /* ================= locator globes ================= */
 const gcache={};let gid=0;
-function globePaths(reg){return gcache[reg]||(gcache[reg]=(()=>{const rot=REGC[reg]||REGC.world,pr=d3.geoOrthographic().rotate(rot).translate([100,100]).scale(86*(ZOOM[reg]||1)).clipAngle(90).precision(.8),p=d3.geoPath(pr);
+function globePaths(reg){return gcache[reg]||(gcache[reg]=(()=>{if(isAdm(reg)){const fs=ADMF.filter(f=>'adm-'+f.c===reg),p=d3.geoPath(d3.geoAlbersUsa().fitExtent([[24,34],[176,166]],{type:'FeatureCollection',features:fs}));return{land:fs.map(f=>[f.id,p(f)]).filter(x=>x[1]),grat:''}}const rot=REGC[reg]||REGC.world,pr=d3.geoOrthographic().rotate(rot).translate([100,100]).scale(86*(ZOOM[reg]||1)).clipAngle(90).precision(.8),p=d3.geoPath(pr);
   return{land:(gFeats||[]).map(f=>[f.id,p(f)]).filter(x=>x[1]),grat:p(d3.geoGraticule().step([15,15])())}})())}
 /* an empty porthole; paintGlobe fills it */
 function globeSVG(reg,caption){const P=globePaths(reg),id='tgg'+gid++;
   return `<svg class="tg-globe" viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="100" cy="100" r="84"/></clipPath><path id="${id}a" d="M7 100A93 93 0 0 1 193 100"/></defs><circle class="sea" cx="100" cy="100" r="84"/><g clip-path="url(#${id})"><path class="grat" d="${P.grat}"/>${P.land.map(([n,d])=>`<path class="land" data-n="${n}" d="${d}"/>`).join('')}</g><circle class="rimbg" cx="100" cy="100" r="90"/><circle class="rim" cx="100" cy="100" r="90" transform="rotate(-90 100 100)"/><circle class="edge" cx="100" cy="100" r="84"/><circle class="edge out" cx="100" cy="100" r="96"/>${caption?`<text class="cap" dy="-4"><textPath href="#${id}a" startOffset="50%" text-anchor="middle"></textPath></text>`:''}</svg>`}
-function paintGlobe(box,ids,frac,color,caption){const on=new Set(ids.map(id=>INFO[id]?.n3));
+function paintGlobe(box,ids,frac,color,caption){const on=new Set(isAdm(meta().region)?ids:ids.map(id=>INFO[id]?.n3));
   box.style.setProperty('--pc',color);box.querySelectorAll('.land').forEach(e=>e.classList.toggle('on',on.has(e.dataset.n)));
   const C=2*Math.PI*90;box.querySelector('.rim').style.strokeDasharray=`${C*Math.max(0,Math.min(1,frac))} ${C}`;
   const t=box.querySelector('textPath');if(t&&t.textContent!==caption)t.textContent=caption||''}
@@ -74,13 +84,17 @@ const err=t=>{const e=$('#tgErr');if(e)e.textContent=t||''};
 const sel=(id,label,opts,val)=>`<label class="tg-f"><span>${label}</span><select id="${id}">${opts.map(([k,t])=>`<option value="${k}" ${String(k)===String(val)?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
 function hostScreen(){
   const c=store.get('tgcfg',{mode:'pin',region:'europe',rounds:10,minutes:5,maps:1});
-  show('host','Host a game',`<div class="pcard">${nameField()}${sel('tgMode','Game',Object.entries(MODES_T),c.mode)}${sel('tgReg','Region',Object.entries(REGIONS).map(([k,r])=>[k,r.name]),c.region)}<div id="tgR">${sel('tgRounds','Rounds',[[5,'5 rounds'],[10,'10 rounds'],[20,'20 rounds']],c.rounds)}</div><div id="tgT">${sel('tgMin','Time limit',[[5,'5 minutes'],[10,'10 minutes'],[15,'15 minutes']],c.minutes)}<label class="tg-check"><input type="checkbox" id="tgMaps" ${c.maps?'checked':''}> Show rival maps filling in</label></div><p class="tg-err" id="tgErr" role="alert"></p><div class="ract"><button class="btn pri" id="tgGo">Create room</button></div></div>`);
-  const kind=()=>{const race=$('#tgMode').value==='race';$('#tgR').hidden=race;$('#tgT').hidden=!race};$('#tgMode').onchange=kind;kind();
+  show('host','Host a game',`<div class="pcard">${nameField()}${sel('tgMode','Game',Object.entries(MODES_T),c.mode)}${sel('tgReg','Map',regionList(),c.region)}<div id="tgR">${sel('tgRounds','Rounds',[[5,'5 rounds'],[10,'10 rounds'],[20,'20 rounds']],c.rounds)}</div><div id="tgT">${sel('tgMin','Time limit',[[5,'5 minutes'],[10,'10 minutes'],[15,'15 minutes']],c.minutes)}<label class="tg-check"><input type="checkbox" id="tgMaps" ${c.maps?'checked':''}> Show rival maps filling in</label></div><p class="tg-err" id="tgErr" role="alert"></p><div class="ract"><button class="btn pri" id="tgGo">Create room</button></div></div>`);
+  gameForm();
   $('#tgGo').onclick=async()=>{const name=takeName();if(!name)return;
     const cfg={mode:$('#tgMode').value,region:$('#tgReg').value,rounds:+$('#tgRounds').value,minutes:+$('#tgMin').value,maps:$('#tgMaps').checked?1:0};store.set('tgcfg',cfg);
     busy('#tgGo','Creating…');
     try{const net=await connect();if(T.screen!=='host')return;T.net=net;await createRoom(name,cfg)}catch(e){console.warn('Together:',e?.message||e);busy('#tgGo','Create room',false);err(explain(e))}};
 }
+/* the states have no flags, and their games are named for states */
+function gameForm(){const m=$('#tgMode'),r=$('#tgReg');
+  const kind=()=>{const us=r.value===US,race=m.value==='race';for(const o of m.options){o.textContent=modeName(o.value,r.value);if(o.value==='flag')o.hidden=o.disabled=us}if(us&&m.value==='flag')m.value='pin';$('#tgR').hidden=m.value==='race';$('#tgT').hidden=m.value!=='race'};
+  m.onchange=r.onchange=()=>{kind();if(r.value===US)HOOK.loadAdmin().catch(()=>{})};kind()}
 const busy=(s,t,on=true)=>{const b=$(s);if(b){b.disabled=on;b.textContent=t}};
 async function createRoom(name,cfg){
   let error;
@@ -106,34 +120,44 @@ async function join(code,name){
 }
 function listen(fresh){
   T.off?.();let first=true;
-  const gone=why=>{const was=T.code,host=T.host;drop();if(host)return;exitStage();joinScreen(first?was:'',why)};
+  const gone=why=>{const was=T.code,host=T.host;drop();exitStage();if(host){if(T.screen){T.screen='';HOOK.party?.();toast('That game has ended.',2600)}return}joinScreen(first?was:'',why)};
   T.off=T.net.watch(path(),room=>{
     if(!room?.meta){const why=first?'No room with that code.':'The host left, so the game ended.';if(first&&!T.host)T.net.remove(path('/players/'+T.net.uid)).catch(()=>{});return gone(why)}
     T.room=room;T.host=room.meta.host===T.net.uid;
     if(first&&fresh&&!T.host){const k=roster().findIndex(p=>p.id===T.net.uid);if(k>=MAX){T.net.remove(path('/players/'+T.net.uid)).catch(()=>{});return gone('That room is full (10 players).')}}
     first=false;render();
   },()=>gone(first?'No room with that code.':'The host left, so the game ended.'));
-  clearInterval(T.iv);T.iv=setInterval(beat,250);
+  clearInterval(T.iv);T.iv=setInterval(beat,250);awake();
+  if(!history.state?.tg)history.pushState({tg:1},'');
 }
+/* a locked screen stops the host's game, so keep it on while in a room */
+let lock=null;
+async function awake(){try{if(T.code&&!lock&&!document.hidden){lock=await navigator.wakeLock?.request('screen')||null;lock?.addEventListener('release',()=>{lock=null})}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!T.code)return;awake();if(T.room){if(T.host&&!T.busy)hostStep();render()}});
+/* the back swipe must not throw a player out of the game */
+addEventListener('popstate',()=>{if(!T.code)return;history.pushState({tg:1},'');toast('To leave the game, use the Leave button.',2200)});
+const sure=(b,fn)=>{if(b.dataset.sure)return fn();b.dataset.sure=1;const old=b.innerHTML;if(b.classList.contains('back'))toast('Tap back again to leave the room.',2200);else b.textContent='Tap again to leave';setTimeout(()=>{delete b.dataset.sure;b.innerHTML=old},2500)};
 /* forget the room on this device, without writing anything */
-function drop(){T.off?.();T.off=null;clearInterval(T.iv);T.room=null;T.code='';T.host=false;T.busy=false;sess.set(null)}
+function drop(){T.off?.();T.off=null;lock?.release().catch(()=>{});lock=null;clearInterval(T.iv);T.room=null;T.code='';T.host=false;T.busy=false;sess.set(null)}
 function leave(){
+  T.off?.();T.off=null;
   if(T.net&&T.code)T.net.remove(T.host?path():path('/players/'+T.net.uid)).catch(()=>{});
   const was=T.screen;drop();exitStage();T.screen='';
   if(was)HOOK.party?.();
 }
 function render(){
-  const v=view();
-  if(v.phase==='lobby'){exitStage();lobby()}
+  const v=view(),reg=meta().region;
+  if(waiting(reg))return void HOOK.loadAdmin().then(()=>{if(T.room)render()}).catch(()=>toast('Could not load the states map. Check your connection.',2600));
+  if(v.phase==='lobby'){if(T.screen==='change')return;exitStage();lobby()}
   else if(v.phase==='results'){exitStage();results()}
   else if(v.phase==='play'||v.phase==='reveal'){enterRound();update()}
 }
-const summary=()=>{const m=meta();return `${MODES_T[m.mode]} · ${RG(m.region)?.name||''} · ${m.mode==='race'?m.minutes+' minutes':m.rounds+' rounds'}`};
+const summary=()=>{const m=meta();return `${modeName(m.mode,m.region)} · ${RG(m.region)?.name||''} · ${m.mode==='race'?m.minutes+' minutes':m.rounds+' rounds'}`};
 function lobby(){
   const list=roster();
   if(T.screen!=='lobby'){
-    show('lobby','Room '+esc(T.code),`<div class="pcard tg-lobby"><div class="tg-share"><div><span class="it">Room code</span><b class="tg-code">${esc(T.code)}</b><button class="btn" id="tgCopy">Copy join link</button></div><div class="tg-qr" id="tgQR" aria-label="QR code that opens the join page"></div></div><p class="tg-sum" id="tgSum"></p></div><div class="pcard"><h3 id="tgCount"></h3><div id="tgList"></div><p class="tg-err" id="tgErr" role="alert"></p><div class="ract">${T.host?'<button class="btn pri" id="tgStart">Start game</button><button class="btn" id="tgChange">Change game</button>':'<p class="rec">Waiting for the host to start.</p>'}<button class="btn" id="tgLeave">Leave</button></div></div>`);
-    $('#tgCopy').onclick=()=>copy(joinURL());$('#tgLeave').onclick=leave;
+    show('lobby','Room '+esc(T.code),`<div class="pcard tg-lobby"><div class="tg-share"><div><span class="it">Room code</span><b class="tg-code">${esc(T.code)}</b><button class="btn" id="tgCopy">Copy join link</button></div><div class="tg-qr" id="tgQR" aria-label="QR code that opens the join page"></div></div><p class="tg-sum" id="tgSum"></p></div><div class="pcard"><h3 id="tgCount"></h3><div id="tgList"></div><p class="tg-err" id="tgErr" role="alert"></p><div class="ract">${T.host?'<button class="btn pri" id="tgStart">Start game</button><button class="btn" id="tgChange">Change game</button>':'<p class="rec">Waiting for the host to start.</p>'}<button class="btn" id="tgLeave">Leave</button></div>${T.host?'<p class="tg-sum">Keep this screen open while you play. The game runs on your device.</p>':''}</div>`);
+    $('#tgCopy').onclick=()=>copy(joinURL());$('#tgLeave').onclick=$('#tgBack').onclick=e=>sure(e.currentTarget,leave);
     if(T.host){$('#tgStart').onclick=start;$('#tgChange').onclick=changeGame}
     (window.qrcode?Promise.resolve():loadJS('js/vendor/qrcode.js')).then(()=>{const box=$('#tgQR');if(!box)return;const c=qrcode(0,'M');c.addData(joinURL());c.make();box.innerHTML=c.createSvgTag({cellSize:4,margin:2,scalable:true})}).catch(()=>{});
   }
@@ -142,10 +166,10 @@ function lobby(){
 }
 function changeGame(){
   const m=meta();
-  show('change','Change game',`<div class="pcard">${sel('tgMode','Game',Object.entries(MODES_T),m.mode)}${sel('tgReg','Region',Object.entries(REGIONS).map(([k,r])=>[k,r.name]),m.region)}<div id="tgR">${sel('tgRounds','Rounds',[[5,'5 rounds'],[10,'10 rounds'],[20,'20 rounds']],m.rounds)}</div><div id="tgT">${sel('tgMin','Time limit',[[5,'5 minutes'],[10,'10 minutes'],[15,'15 minutes']],m.minutes)}<label class="tg-check"><input type="checkbox" id="tgMaps" ${m.maps?'checked':''}> Show rival maps filling in</label></div><div class="ract"><button class="btn pri" id="tgSave">Save</button></div></div>`);
+  show('change','Change game',`<div class="pcard">${sel('tgMode','Game',Object.entries(MODES_T),m.mode)}${sel('tgReg','Map',regionList(),m.region)}<div id="tgR">${sel('tgRounds','Rounds',[[5,'5 rounds'],[10,'10 rounds'],[20,'20 rounds']],m.rounds)}</div><div id="tgT">${sel('tgMin','Time limit',[[5,'5 minutes'],[10,'10 minutes'],[15,'15 minutes']],m.minutes)}<label class="tg-check"><input type="checkbox" id="tgMaps" ${m.maps?'checked':''}> Show rival maps filling in</label></div><div class="ract"><button class="btn pri" id="tgSave">Save</button></div></div>`);
   $('#tgBack').onclick=()=>{T.screen='';render()};
-  const kind=()=>{const race=$('#tgMode').value==='race';$('#tgR').hidden=race;$('#tgT').hidden=!race};$('#tgMode').onchange=kind;kind();
-  $('#tgSave').onclick=()=>{const cfg={mode:$('#tgMode').value,region:$('#tgReg').value,rounds:+$('#tgRounds').value,minutes:+$('#tgMin').value,maps:$('#tgMaps').checked?1:0};store.set('tgcfg',{...cfg});T.screen='';T.net.set(path('/meta'),{host:T.net.uid,created:meta().created,...cfg}).catch(e=>toast(explain(e),2600))};
+  gameForm();
+  $('#tgSave').onclick=()=>{const cfg={mode:$('#tgMode').value,region:$('#tgReg').value,rounds:+$('#tgRounds').value,minutes:+$('#tgMin').value,maps:$('#tgMaps').checked?1:0};store.set('tgcfg',{...cfg});T.screen='';T.net.set(path('/meta'),{host:T.net.uid,created:meta().created,...cfg}).catch(e=>toast(explain(e),2600));render()};
 }
 function results(){
   const v=view(),m=meta(),list=ranked(),top=list[0]?.score,race=m.mode==='race',key=v.key+'|'+list.map(p=>p.id+p.score).join();
@@ -153,7 +177,7 @@ function results(){
   const winners=list.filter(p=>p.score===top);
   const title=winners.length>1?'A tie':winners[0]?.id===T.net.uid?'You win':esc(winners[0]?.name||'')+' wins';
   show('results',title,`<div class="pcard"><p class="tg-sum">${esc(summary())}</p><div class="tg-results">${list.map(p=>`<div class="tg-res${p.id===T.net.uid?' me':''}" data-p="${esc(p.id)}">${globeSVG(m.region)}<div><b>${list.filter(o=>o.score>p.score).length+1}. ${esc(p.name)}</b><span>${race?`${p.score} of ${v.total}`:`${p.score} points, ${foundOf(p.id).length} right`}</span></div></div>`).join('')}</div><div class="ract">${T.host?'<button class="btn pri" id="tgAgain">Play again</button>':'<p class="rec">The host can start another game.</p>'}<button class="btn" id="tgLeave">Leave</button></div></div>`);
-  $('#tgBack').onclick=leave;$('#tgLeave').onclick=leave;
+  $('#tgBack').onclick=$('#tgLeave').onclick=e=>sure(e.currentTarget,leave);
   if(T.host)$('#tgAgain').onclick=()=>T.net.set(path('/view'),{phase:'lobby',g:view().g||0}).catch(e=>toast(explain(e),2600));
   scr.querySelectorAll('.tg-res').forEach(el=>{const id=el.dataset.p,ids=foundOf(id);paintGlobe(el,ids,ids.length/Math.max(1,race?v.total:v.n),colorOf(id))});
 }
@@ -162,8 +186,10 @@ function results(){
 const itemsKey=()=>'tgitems:'+T.code;
 async function start(){
   const list=roster();if(list.length<2)return err('Wait for at least one friend to join.');
-  const m=meta(),g=(view().g||0)+1,pool=poolFor(m.mode,m.region);busy('#tgStart','Starting…');
+  busy('#tgStart','Starting…');
   try{
+    if(waiting(meta().region))await HOOK.loadAdmin();
+    const m=meta(),g=(view().g||0)+1,pool=poolFor(m.mode,m.region);
     for(const p of ['/answers','/found'])await T.net.remove(path(p));
     const now=T.net.now();
     if(m.mode==='race')await T.net.set(path('/view'),{phase:'play',g,key:`g${g}`,start:now+LEAD,end:now+LEAD+m.minutes*60000,total:pool.length});
@@ -174,14 +200,15 @@ async function start(){
 }
 function hostStep(){
   const v=view(),m=meta(),now=T.net.now(),list=roster();let next=null;
+  if(waiting(m.region))return;
   if(m.mode==='race'){
     if(v.phase==='play'&&(now>v.end+600||list.some(p=>foundOf(p.id).length>=v.total)))next={...v,phase:'results'};
   }else if(v.phase==='play'){
     const a=T.room.answers?.[v.key]||{};
     if(now>v.end+700||(now>v.start&&list.every(p=>a[p.id]))){
       const scores={...v.scores},hits={...v.hits},res={};
-      for(const p of list){const r=a[p.id],ok=!!r&&r.id===v.id,left=ok?Math.max(0,Math.min(1,(v.end-(r.t||v.end))/(v.end-v.start))):0,gain=ok?100+Math.round(50*left):0;
-        scores[p.id]=(scores[p.id]||0)+gain;if(ok)hits[p.id]={...hits[p.id],[v.id]:true};res[p.id]={id:r?.id||'',ok,gain}}
+      for(const p of list){const r=a[p.id],got=dec(r?.id),ok=!!r&&got===v.id,left=ok?Math.max(0,Math.min(1,(v.end-(r.t||v.end))/(v.end-v.start))):0,gain=ok?100+Math.round(50*left):0;
+        scores[p.id]=(scores[p.id]||0)+gain;if(ok)hits[p.id]={...hits[p.id],[v.id]:true};res[p.id]={id:got,ok,gain}}
       next={...v,phase:'reveal',until:now+REVEAL,scores,hits,res}}
   }else if(v.phase==='reveal'&&now>v.until){
     const items=store.get(itemsKey(),[]),i=v.i+1;
@@ -191,7 +218,7 @@ function hostStep(){
   if(!next)return;T.busy=true;
   T.net.set(path('/view'),next).catch(e=>console.warn('Together:',e?.message||e)).finally(()=>{T.busy=false});
 }
-function beat(){if(!T.room)return;if(T.host&&!T.busy)hostStep();if(T.stageKey)tick()}
+function beat(){if(!T.room)return;if(Date.now()-(T.kept||0)>3e4){T.kept=Date.now();const s=sess.get();if(s)sess.set(s)}if(T.host&&!T.busy)hostStep();if(T.stageKey)tick()}
 
 /* ================= the live screen ================= */
 const layer=document.createElement('div');layer.id='tg';stage.appendChild(layer);
@@ -212,13 +239,16 @@ function enterRound(){
     G={type:race?'type':'tg',mode:'together',reg:m.region,pool,items:pool.slice(),idx:0,tries:0,res:{},done:mine,found:mine,t0:Date.now(),click:null,combo:0,pts:0,cls:'together',cleanup:()=>{}};
     G.paint=()=>{G.ready=true;paint()};if(!race)G.click=pick;
     stage.classList.add('tg');stage.classList.toggle('tg-race',race);
-    const input=race?`<input type="text" id="tgType" placeholder="Type a country" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Type a country">`:'';
+    const noun=isAdm(m.region)?'state':'country';
+    const input=race?`<input type="text" id="tgType" placeholder="Type a ${noun}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Type a ${noun}">`:'';
     const mob=isMob()&&!shortLand(),leaveBtn='<button class="btn tg-leave" id="tgOut">Leave</button>';
-    layer.innerHTML=`<div class="tg-brand">Terra <em>Atlas</em></div><div id="tgCard" class="tg-card"><div class="tg-ring" id="tgRing"><b></b></div><div class="tg-mid"><div class="tg-ask" id="tgAsk"></div><div id="tgQ">${mob?'':input}</div><div class="tg-streak" id="tgStreak"></div></div><div class="tg-score"><b id="tgNum">0</b><small id="tgOf"></small></div>${mob?leaveBtn:''}</div>${mob?'':leaveBtn}<div id="tgRivals" class="tg-rivals"></div><div class="tg-gap" id="tgGap"></div>${mob&&race?`<div class="tg-typebar">${input}</div>`:''}<div class="tg-zoom" id="tgZoom" hidden></div>`;
-    $('#tgOut').onclick=leave;
+    layer.innerHTML=`<div class="tg-brand">Terra <em>Atlas</em></div><div id="tgCard" class="tg-card"><div class="tg-ring" id="tgRing"><b></b></div><div class="tg-mid"><div class="tg-ask" id="tgAsk"></div><div id="tgQ">${mob?'':input}</div><div class="tg-streak" id="tgStreak"></div></div><div class="tg-score"><b id="tgNum">0</b><small id="tgOf"></small></div>${mob?leaveBtn:''}</div>${mob?'':leaveBtn}<div id="tgRivals" class="tg-rivals"></div><div class="tg-gap" id="tgGap"></div><div class="tg-stall" id="tgStall" role="status"></div>${mob&&race?`<div class="tg-typebar">${input}</div>`:''}<div class="tg-zoom" id="tgZoom" hidden></div>`;
+    $('#tgOut').onclick=e=>sure(e.currentTarget,leave);
     const t=$('#tgType');
-    if(t){const names=new Map();for(const id of pool){const i=INFO[id];for(const a of [i.name,i.off,...(ALIAS[id]||[]),...(i.alt||[]).filter(a=>a.length>2)]){const k=norm(a);if(k&&!names.has(k))names.set(k,id)}}
-      t.oninput=()=>find(names.get(norm(t.value)))}
+    if(t){const names=new Map();for(const id of pool){const i=INFO[id];for(const a of [i.name,i.off,...(ALIAS[id]||[]),...(i.alt||[]).filter(a=>a.length>2)].filter(Boolean)){const k=norm(a);if(k&&!names.has(k))names.set(k,id)}}
+      let wait=0;const take=()=>find(names.get(norm(t.value)));
+      t.oninput=()=>{clearTimeout(wait);const k=norm(t.value),id=names.get(k);if(id&&mayGrow(names,k,G.found))wait=setTimeout(()=>{if(norm(t.value)===k)take()},900);else take()};
+      t.onkeydown=e=>{if(e.key==='Enter')take()};T.take=take}
     update();
     setRegionView(m.region,true);
   }
@@ -228,15 +258,18 @@ function paint(){
   if(meta().mode==='race'){for(const id of G.found)setCls(id,'found');applyLayerMode();return}
   for(const id of G.pool)setCls(id,'');
   for(const id of foundOf(T.net.uid))setCls(id,'ok1');
-  const a=T.room?.answers?.[v.key]?.[T.net.uid]?.id||(T.picked?.key===v.key?T.picked.id:'');
+  const a=dec(T.room?.answers?.[v.key]?.[T.net.uid]?.id)||(T.picked?.key===v.key?T.picked.id:'');
   if(v.phase==='reveal'){const r=v.res?.[T.net.uid];if(r&&!r.ok){if(r.id)setCls(r.id,'fail');setCls(v.id,'blink')}}
   else if(a)setCls(a,'focus tgpick');
 }
+/* phones show only part of the region: bring a country into view when it is off screen */
+function reveal(id){const f=FBY[id];if(!f?.lp||!G?.ready)return;const z=d3.zoomTransform(svg.node()),[x,y]=z.apply(f.lp),top=HOOK.mapTop?.()??120,vv=window.visualViewport,bottom=(vv?vv.height+vv.offsetTop:innerHeight)-80;
+  if(x<24||x>innerWidth-24||y<top+12||y>bottom)svg.transition().duration(RMD*600).call(zoom.transform,d3.zoomIdentity.translate(innerWidth/2-z.k*f.lp[0],(top+bottom)/2-z.k*f.lp[1]).scale(z.k))}
 function pick(id){
   const v=view();if(!G?.ready||v.phase!=='play'||T.net.now()<v.start||T.net.now()>v.end||!G?.pool.includes(id))return;
   if(T.room.answers?.[v.key]?.[T.net.uid]||T.picked?.key===v.key)return;
   T.picked={key:v.key,id};tone(620,.08);paint();update();
-  T.net.set(path(`/answers/${v.key}/${T.net.uid}`),{id,t:T.net.TIME}).catch(e=>{T.picked=null;toast(explain(e),2400);paint();update()});
+  T.net.set(path(`/answers/${v.key}/${T.net.uid}`),{id:enc(id),t:T.net.TIME}).catch(e=>{T.picked=null;toast(explain(e),2400);paint();update()});
 }
 function find(id){
   const v=view(),t=$('#tgType');if(!id||!G?.ready||G.found.has(id)||v.phase!=='play'||T.net.now()<v.start||T.net.now()>v.end)return;
@@ -244,8 +277,8 @@ function find(id){
   const lab=gLab.select(`.lc text[data-id="${id}"]`).node();if(lab)lab.style.visibility='visible';
   const f=FBY[id];if(f){const[x,y]=f.lp;gFx.append('circle').attr('cx',x).attr('cy',y).attr('r',4/K).style('stroke','#ff7a59').style('stroke-width',3/K).transition().duration(700).attr('r',34/K).style('opacity',0).remove()}
   const now=Date.now();T.streak=now-T.lastFind<12000?T.streak+1:1;T.lastFind=now;
-  T.net.set(path(`/found/${v.key}/${T.net.uid}/${id}`),T.net.TIME).catch(e=>console.warn('Together:',e?.message||e));
-  update();
+  T.net.set(path(`/found/${v.key}/${T.net.uid}/${enc(id)}`),T.net.TIME).catch(e=>console.warn('Together:',e?.message||e));
+  reveal(id);update();
 }
 function update(){
   const v=view(),m=meta();if(!T.stageKey||!$('#tgCard'))return;
@@ -253,22 +286,22 @@ function update(){
   const round=v.key+v.phase;
   if(T.round!==round){
     T.round=round;const i=INFO[v.id];
-    if(race){$('#tgAsk').textContent=`Name every country in ${RG(m.region).name}`}
+    if(race){$('#tgAsk').textContent=isAdm(m.region)?'Name all 50 states':`Name every country in ${RG(m.region).name}`}
     else{
       if(v.phase==='play'){T.zoom&&closeZoom();
-        $('#tgAsk').textContent=m.mode==='flag'?'Which country flies this flag?':m.mode==='cappin'?'Click the country whose capital is':'Click on';
+        $('#tgAsk').textContent=m.mode==='flag'?'Which country flies this flag?':m.mode==='cappin'?`Click the ${isAdm(m.region)?'state':'country'} whose capital is`:'Click on';
         $('#tgQ').innerHTML=m.mode==='flag'?flagImg(i.c2,'tg-bigflag'):`<div class="tg-big">${esc(m.mode==='cappin'?i.cap[0]:i.name)}${m.mode==='pin'?flagImg(i.c2,'tg-flag'):''}</div>`;
       }else{const r=v.res?.[me];
-        $('#tgAsk').textContent=r?.ok?`Right, +${r.gain}`:r?.id?`That was ${INFO[r.id]?.name||'another country'}. It was`:'Time ran out. It was';
+        $('#tgAsk').textContent=r?.ok?`Right, +${r.gain}`:r?.id?`That was ${INFO[r.id]?.name||'somewhere else'}. It was`:'Time ran out. It was';
         $('#tgQ').innerHTML=`<div class="tg-big">${esc(i.name)}${flagImg(i.c2,'tg-flag')}</div>`;
-        T.streak=r?.ok?T.streak+1:0;r?.ok?sOk():sBad();if(!r?.ok&&G.ready)ringAt(v.id)}
+        T.streak=r?.ok?T.streak+1:0;r?.ok?sOk():sBad();if(!r?.ok&&G.ready)ringAt(v.id);reveal(v.id)}
     }
     paint();
   }
   if(!race&&v.phase==='play'&&(T.room.answers?.[v.key]?.[me]||T.picked?.key===v.key))$('#tgAsk').textContent='Locked in. Waiting for the others';
   $('#tgNum').textContent=mine?.score||0;$('#tgOf').textContent=race?`of ${v.total}`:`round ${v.i+1} of ${v.n}`;
   $('#tgStreak').innerHTML=`<span>Streak x${T.streak}</span>${Array.from({length:8},(_,k)=>`<i${k<T.streak?' class="on"':''}></i>`).join('')}`;
-  layer.style.setProperty('--rtop',Math.round($('#tgCard').getBoundingClientRect().bottom+6)+'px');
+  if(T.seen!==$('#tgCard')){T.seen=$('#tgCard');T.ro?.disconnect();T.ro=new ResizeObserver(()=>{const c=$('#tgCard');if(c)layer.style.setProperty('--rtop',c.offsetTop+c.offsetHeight+6+'px')});T.ro.observe(T.seen)}
   rivals(list);
   const k=list.findIndex(p=>p.id===me),up=list[k-1],down=list[k+1],gap=[];
   if(up)gap.push(up.score===mine.score?`Level with ${up.name}`:`${up.score-mine.score} behind ${up.name}`);
@@ -285,7 +318,7 @@ function rivals(list){
   for(const p of others){const el=box.querySelector(`[data-p="${CSS.escape(p.id)}"]`);if(!el)continue;
     el.style.order=list.indexOf(p);
     paintGlobe(el,hide?[]:foundOf(p.id),p.score/total,colorOf(p.id),`${p.name} ${p.score}`);
-    el.querySelector('.tg-tag').textContent=`${p.name} ${p.score}`;el.setAttribute('aria-label',`${p.name}, ${p.score}. Show larger`);
+    el.querySelector('.tg-tag').innerHTML=`<em>${esc(p.name)}</em> <b>${p.score}</b>`;el.setAttribute('aria-label',`${p.name}, ${p.score}. Show larger`);
     el.classList.toggle('lead',p===list[0]&&p.score>(list[1]?.score??0));
     el.classList.toggle('done',m.mode!=='race'&&v.phase==='play'&&!!T.room.answers?.[v.key]?.[p.id])}
   if(T.zoom)paintZoom();
@@ -302,15 +335,20 @@ function tick(){
   const wait=v.start-now,left=v.phase==='play'?Math.max(0,v.end-Math.max(now,v.start)):0,span=v.end-v.start;
   const text=v.phase!=='play'?'':wait>0?String(Math.ceil(wait/1000)):race?clock(left/1000):String(Math.ceil(left/1000));
   ring.firstChild.textContent=text;ring.style.setProperty('--p',(v.phase==='play'?left/span*100:0)+'%');
-  const t=$('#tgType');if(t){const ready=v.phase==='play'&&wait<=0&&left>0;if(t.readOnly!==!ready||!t.dataset.set){t.dataset.set=1;t.readOnly=!ready;t.placeholder=ready?'Type a country':'Get ready';if(ready&&!isMob())t.focus()}}
+  /* the box stays editable: a read-only box stops the phone keyboard from opening */
+  const t=$('#tgType');if(t){const ready=v.phase==='play'&&wait<=0&&left>0;if(t.dataset.ready!==String(ready)){t.dataset.ready=ready;t.placeholder=ready?`Type a ${isAdm(meta().region)?'state':'country'}`:'Get ready';if(ready){if(!isMob())t.focus();T.take?.()}}}
+  const s=$('#tgStall');if(s){const late=!T.host&&(v.phase==='play'?now>v.end+4000:v.phase==='reveal'&&now>v.until+4000),msg=navigator.onLine===false?'You are offline. The game catches up when your signal is back.':late?"Waiting for the host. Their phone needs Terra Atlas open on screen.":'';if(s.textContent!==msg)s.textContent=msg}
 }
-/* keep the phone type box above the on-screen keyboard */
-if(window.visualViewport){const vv=visualViewport,fit=()=>layer.style.setProperty('--kb',Math.max(0,innerHeight-vv.height-vv.offsetTop)+'px');vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
-/* turning the phone rebuilds the screen so the type box moves with it */
-{let mob=isMob()&&!shortLand();addEventListener('resize',()=>{const m=isMob()&&!shortLand();if(m===mob)return;mob=m;if(T.stageKey&&T.room){const keep=T.stageKey;T.stageKey='';T.round='';enterRound();T.stageKey=keep;update()}})}
+/* keep the phone type box above the on-screen keyboard, and the map in the part still showing */
+if(window.visualViewport){const vv=visualViewport;let was=0;const fit=()=>{const kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop)),up=kb>120?kb:0;
+  layer.style.setProperty('--kb',kb+'px');layer.style.setProperty('--vvt',Math.round(vv.offsetTop)+'px');layer.classList.toggle('kb',up>0);
+  if(!T.stageKey)was=0;else if(G?.ready&&up!==was){svg.call(zoom.translateBy,0,(was-up)/2/d3.zoomTransform(svg.node()).k);was=up}};
+  vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
+/* turning the phone rebuilds the screen so the type box moves with it; the keyboard only changes the height, so it is ignored */
+{let mob=isMob()&&!shortLand(),wide=innerWidth;addEventListener('resize',()=>{if(innerWidth===wide)return;wide=innerWidth;const m=isMob()&&!shortLand();if(m===mob)return;mob=m;if(T.stageKey&&T.room){const keep=T.stageKey;T.stageKey='';T.round='';enterRound();T.stageKey=keep;update()}})}
 
 /* ================= entry points and ways out ================= */
-{const base=HOOK.leave;HOOK.leave=(...a)=>{base?.(...a);if(!T.internal&&T.stageKey){const code=T.code,host=T.host,net=T.net;T.stageKey='';stage.classList.remove('tg','tg-race');layer.innerHTML='';if(net&&code)net.remove(host?path():path('/players/'+net.uid)).catch(()=>{});drop()}}}
+{const base=HOOK.leave;HOOK.leave=(...a)=>{base?.(...a);if(!T.internal&&T.stageKey){const code=T.code,host=T.host,net=T.net;T.off?.();T.off=null;T.stageKey='';stage.classList.remove('tg','tg-race');layer.innerHTML='';if(net&&code)net.remove(host?path():path('/players/'+net.uid)).catch(()=>{});drop()}}}
 $('#tgHost').onclick=()=>{tone(620,.07);hostScreen()};
 $('#tgJoin').onclick=()=>{tone(620,.07);joinScreen()};
 /* opening a join link, or reloading during a game */
@@ -320,7 +358,9 @@ $('#tgJoin').onclick=()=>{tone(620,.07);joinScreen()};
   if(!code&&!s){if(party)setTimeout(()=>HOOK.party?.(),900);return}
   setTimeout(async()=>{$('#title').classList.remove('go');showScr('sParty');
     if(s&&(!code||code===s.code)){show('join','Rejoining…','<div class="pcard"><p class="rec">Getting you back into your room.</p></div>');
-      try{T.net=await connect();if(s.host){T.code=s.code;T.name=s.name;T.host=true;listen()}else await join(s.code,s.name)}catch(e){sess.set(null);joinScreen(s.code,explain(e))}}
+      try{T.net=await connect();if(s.host){T.code=s.code;T.name=s.name;T.host=true;listen()}else await join(s.code,s.name)}catch(e){sess.set(null);joinScreen(s.code,/permission.?denied/i.test(String(e?.code||e?.message))?'That game has ended.':explain(e))}}
     else joinScreen(code)},900)}}
-HOOK.together={state:()=>T,start,leave};
+HOOK.together={state:()=>T,start,leave,
+  /* the US States screen opens hosting with the states map already chosen */
+  host:cfg=>{store.set('tgcfg',{mode:'pin',rounds:10,minutes:5,maps:1,...store.get('tgcfg',{}),...cfg});hostScreen()}};
 })();

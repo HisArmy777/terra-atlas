@@ -6,7 +6,7 @@ const mchip=document.createElement('div');mchip.id='mchip';$('#stage').appendChi
 const vig=document.createElement('div');vig.id='vig';$('#stage').appendChild(vig);
 let frameIv=null,lastLives=null;
 function frameOn(k){const c=CATC(k),cat=catOf(k),m=MODES.find(x=>x.k===k);const st=$('#stage');st.style.setProperty('--acc',c);st.dataset.mode=k;st.dataset.cat=cat;
-  mchip.innerHTML=m?.ic?`<svg viewBox="0 0 24 24">${m.ic}</svg><span>${esc(SHORT?.[k]||m.t)}</span>`:`<span>${esc(m?.t||'')}</span>`;mchip.classList.add('on');
+  mchip.innerHTML=m?.ic?`<svg viewBox="0 0 24 24">${m.ic}</svg><span>${esc(modeIn(k,G?.reg||MREG)||SHORT?.[k]||m.t)}</span>`:`<span>${esc(m?.t||'')}</span>`;mchip.classList.add('on');
   document.documentElement.dataset.mm=(k==='history'||k==='hist')?'sepia':'';
   (MOTIF[cat]||MOTIF.map).forEach((f,i)=>tone(f,.16,'sine',.035,i*.09));
   lastLives=null;clearInterval(frameIv);frameIv=setInterval(()=>{if(!G)return;

@@ -461,3 +461,47 @@ body.inspace #menu,body.inspace2 #menu{background:#0d1630!important}
 @media(max-width:600px),(max-height:500px){#space2:has(.s2card.on) .s2cap{display:none}}
 @media(max-width:600px){#space2:has(.s2card.on) .s2zoom{display:none}}
 @media(max-height:500px) and (orientation:landscape){.xstreak{gap:4px;white-space:nowrap;font-size:11.5px;min-width:0}.xseg{gap:1.5px}.xseg i{width:7px}}
+/* phones: the score column stacks instead of wrapping into itself, and large panels stay inside the screen */
+@media(max-width:600px){
+  #stage.on #hud #prompt .p-row{flex-direction:column;flex-wrap:nowrap;align-self:center;gap:0;row-gap:0;height:auto}
+  #stage.on #hud #prompt:has(.cmpt,.lsbody,.hsin,.hsb,.docc,.hcl){left:8px;right:8px;width:auto;min-width:0;max-width:none;box-sizing:border-box}
+  #stage.on #hud #prompt:has(.cmpt,.hsin,.hsb,.hcl)>*{min-width:0;max-width:100%}
+  #stage.on #hud #prompt:has(.cmpt) select{min-width:0;flex:1;width:34vw}
+  #stage.on #hud #prompt :is(.hsin,.hsb) input{min-width:0;width:100%}
+}
+/* modes with a second stats line (points, round, clicks) show it as its own row instead of on top of the first */
+#stage.on #hud #prompt>.p-row~.p-row{grid-column:1/-1;grid-row:auto;flex-direction:row;justify-content:center;justify-self:stretch;gap:12px;border:0;padding:0}
+#stage.on #hud #prompt>.p-row~.p-row>span{display:inline}
+/* phones: typing modes give the answer box the full width, with the stats underneath */
+@media(max-width:600px){
+  #stage.on #hud #prompt:has(>.ans){grid-template-columns:minmax(0,1fr)}
+  #stage.on #hud #prompt:has(>.ans)>*{grid-column:1;min-width:0;justify-self:stretch}
+  #stage.on #hud #prompt>.ans input{flex:1;min-width:0;width:auto}
+  #stage.on #hud #prompt>.ans .btn{flex:none;padding:0 10px}
+  #stage.on #hud #prompt:has(>.ans)>.p-row{grid-row:auto;flex-direction:row;justify-content:center;gap:12px;border:0;padding:0}
+}
+/* shape quizzes: the outline reads on the paper card (it was white on cream) */
+#stage.on #prompt .sil path{fill:var(--c-found);stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke;filter:none}
+/* cards with long instructions or two country pickers stay inside the card at every size */
+#stage.on #hud #prompt:has(>.ans) .p-ask{white-space:normal;max-width:min(520px,70vw)}
+#stage.on #hud #prompt:has(.cmpt)>*{min-width:0;max-width:100%}
+#stage.on #hud #prompt:has(.cmpt) select{min-width:0;flex:1;width:0}
+@media(max-width:600px){#stage.on #hud #prompt:has(>.ans) .p-ask{max-width:100%}}
+/* mini-docs and lessons: the card sits below the cinema bar instead of under it */
+#stage.docmode #hud,#stage:has(#lcard.on) #hud{top:5vh}
+#stage.on #hud #prompt:has(.cmpt) .cmpsel{justify-self:stretch;align-self:stretch;width:100%}
+/* explore: the 3D globe button keeps its own width, and the search bar clears an open country panel */
+#go3d{align-self:center}
+@media(min-width:861px) and (max-width:1400px){#stage:has(#panel.on) #xbar{translate:-32px 0}}
+
+/* phones: stop pull-to-refresh, double-tap zoom, and the page zoom iOS does on small type boxes */
+html,body{overscroll-behavior:none}
+button,a,select,label{touch-action:manipulation}
+@media(pointer:coarse){input:not([type=range]):not([type=checkbox]):not(.tg-codein):not(#tgType),select,textarea{font-size:16px!important}}
+/* explore panel close mark was white on the white button */
+#px svg{stroke:var(--c-ink)!important}
+/* phones, Name Them All: zoom buttons sit in a row above the found list, not on top of it */
+@media(max-width:760px){#stage.on[data-mode=type] #zoomer{bottom:calc(30% + 16px);flex-direction:row}}
+/* a hidden menu must never catch taps meant for the game (hub bubbles used to sit invisibly on top) */
+#menu.off,#menu.off *{pointer-events:none!important}
+#hud .ktag,#prompt .ktag{font-size:12px}

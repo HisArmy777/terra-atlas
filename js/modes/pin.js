@@ -3,7 +3,7 @@ function pinGame(){
   G.paint=paintDone;
   G.tick=()=>{const c=$('#clk');if(c)c.innerHTML=`<b>${clock((Date.now()-G.t0)/1000+(G.pen||0))}</b>`};
   G.show=()=>{const i=cur();const p=$('#prompt');
-    const ask=G.type==='flag'?`<div class="p-ask">Which country flies this flag?</div>${flagImg(i.c2,'p-flag')}`:G.type==='cappin'?`<div class="p-ask">Click the ${isAdm(G.reg)?"region":"country"} whose capital is</div><div class="p-big">${esc(i.cap[0])}</div>`:`<div class="p-ask">Click on</div><div class="p-big">${esc(i.name)}</div>`;
+    const ask=G.type==='flag'?`<div class="p-ask">Which country flies this flag?</div>${flagImg(i.c2,'p-flag')}`:G.type==='cappin'?`<div class="p-ask">Click the ${placeWord(G.reg)} whose capital is</div><div class="p-big">${esc(i.cap[0])}</div>`:`<div class="p-ask">Click on</div><div class="p-big">${esc(i.name)}</div>`;
     p.innerHTML=ask+progressHTML()+`<div class="legend"><span><i style="background:var(--ok)"></i>1st</span><span><i style="background:var(--ok2)"></i>2nd</span><span><i style="background:var(--ok3)"></i>3rd</span><span><i style="background:var(--bad)"></i>missed</span><button class="chip" id="skip" style="min-height:28px">Skip</button></div>${HOOK.hintBar?.()||''}`;HOOK.hintBind?.();G.hinted=false;HOOK.hintClear?.();
     $('#skip').onclick=()=>{if(G.reveal)return;G.tries=3;if(G.variant==='survival'){G.lives--;}reveal()};if(G.variant)$('.legend').style.display='none';if(G.variant==='speed')$('#skip')?.remove();swap()};
   const reveal=()=>{const i=cur();G.reveal=true;elsOf(i.id).classed('blink',true);ringAt(i.id);const f=FBY[i.id];if(f&&f.lk*.7>K)flyTo(i.id,.35,Math.min(8,f.lk*.9),700);

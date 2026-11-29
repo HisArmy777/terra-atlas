@@ -35,7 +35,9 @@ const CATS=[
  {k:'flags',t:'Flags & Capitals',s:'Symbols and seats of power',c:'#f2c94c',m:['flag','fbuild','cappin','capquiz','hotcap'],ic:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'},
  {k:'chal',t:'Challenges',s:'Daily mix, streaks and survival',c:'#ff6a45',m:['daily','speedq','roulette','hotcold','speed','survival'],ic:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>'},
  {k:'earth',t:'Earth & History',s:'Trivia, rivers, cities and empires',c:'#7aa7e0',m:['trivia','nature','city','history'],ic:'<path d="m3 20 6-10 4 6 3-4 5 8z"/><circle cx="17" cy="6" r="2"/>'},
- {k:'learn',t:'Learn',s:'Explore the map at your own pace',c:'#c9a2e0',m:['lessons','explore','packs','weak'],ic:'<path d="M3 6l9-3 9 3-9 3z"/><path d="M7 8v5c0 1.7 2.2 3 5 3s5-1.3 5-3V8"/>'}];
+ {k:'learn',t:'Learn',s:'Explore the map at your own pace',c:'#c9a2e0',m:['lessons','explore','packs','weak'],ic:'<path d="M3 6l9-3 9 3-9 3z"/><path d="M7 8v5c0 1.7 2.2 3 5 3s5-1.3 5-3V8"/>'},
+ /* last, so a mode keeps the colour of its own category elsewhere; reg skips the region step */
+ {k:'states',t:'US States',s:'All 50 states and their capitals',c:'#ff9f43',reg:'adm-USA',m:['pin','type','nameit','outline','capquiz','cappin','speed','survival','hotcold','explore'],ic:'<path d="M3 7l7-1 6 1 5-2-2 6-2 2 1 4-3-1-5 1-2 2-2-3-3-1z"/>'}];
 let CAT=null,PENDING=null;
 const MN=k=>MODES.find(m=>m.k===k)?.t||k;
 const DIRECT=['daily','roulette','history','packs'];

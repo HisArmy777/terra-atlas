@@ -65,7 +65,7 @@ EXT.shapezoom=()=>{G.type='shapezoom';G.noMissList=true;G.tick=tick;G.items=G.it
   G.cleanup=()=>cancelAnimationFrame(raf);
   G.show=()=>{const i=cur(),opts=shuffle([i,...smart(i,pool)]);const w=260,h=170;P.innerHTML=`<div class="p-ask">Whose border is this?</div><div class="szbox">${silSVG(i.id,w,h,'sil sz')}</div>${choiceHTML(opts)}<div class="p-row"><span>Points <b id="szp">${G.pts}</b></span></div>${progressHTML()}`;swap();
     const s=P.querySelector('.sz');const pth=s.querySelector('path');let bb;try{bb=pth.getBBox()}catch(e){bb={x:0,y:0,width:w,height:h}}
-    const px=bb.x+bb.width*(.2+RNG()*.6),py=bb.y+bb.height*(.2+RNG()*.6);const t0=performance.now(),dur=9000;let frac=1;
+    /* start on the border itself, so the first close-up always shows some outline */const r1=RNG();RNG();let px=bb.x+bb.width/2,py=bb.y+bb.height/2;try{const q=pth.getPointAtLength(r1*pth.getTotalLength());px=q.x;py=q.y}catch(e){}const t0=performance.now(),dur=9000;let frac=1;
     const step=t=>{const u=Math.min(1,(t-t0)/dur),e=d3.easeCubicIn(u);frac=1-u;const vw=w*(.08+.92*e),vh=h*(.08+.92*e);const cx=px+(w/2-px)*e,cy=py+(h/2-py)*e;s.setAttribute('viewBox',`${cx-vw/2} ${cy-vh/2} ${vw} ${vh}`);if(u<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step);
     bindChoices(i,(ok,tries)=>{cancelAnimationFrame(raf);s.setAttribute('viewBox',`0 0 ${w} ${h}`);const gain=ok&&!tries?100+Math.round(150*frac):ok?40:0;G.pts+=gain;$('#szp').textContent=G.pts;
       record(i.id,ok?Math.min(3,tries+1):4);setCls(i.id,ok?'ok1':'fail');flyTo(i.id,.35,8,800);popLabel(i.id);if(gain)P.insertAdjacentHTML('beforeend',`<div class="cres good">+${gain}</div>`);nextQ(next,1600)})};

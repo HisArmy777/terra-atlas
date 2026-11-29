@@ -145,7 +145,7 @@ EXT.outline=()=>{G.type='outline';G.items=G.items.slice(0,G.practice?99:12);G.ti
   const pool=quizList(G.reg);
   G.paint=()=>{for(const[id,v]of Object.entries(G.res))setCls(id,['','ok1','ok2','ok3','fail'][v])};
   G.show=()=>{const i=cur();G.tries=0;const opts=pick([i,...distractors(i,pool)],4);
-    P.innerHTML=`<div class="p-ask">Which country has this shape?</div>${silhouette(i.id)}<div class="choices">${opts.map(o=>`<button data-o="${o.id}">${esc(o.name)}</button>`).join('')}</div>${progressHTML()}`;
+    P.innerHTML=`<div class="p-ask">Which ${placeWord(G.reg)} has this shape?</div>${silhouette(i.id)}<div class="choices">${opts.map(o=>`<button data-o="${o.id}">${esc(o.name)}</button>`).join('')}</div>${progressHTML()}`;
     let lock=false;P.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(lock)return;
       if(b.dataset.o===i.id){lock=true;b.classList.add('y');const v=G.tries+1;record(i.id,v);setCls(i.id,['','ok1','ok2','ok3'][v]);sOk();flyTo(i.id,.35,8,800);popLabel(i.id);setTimeout(next,1500)}
       else{G.tries++;b.classList.add('n');b.disabled=true;sBad();shake();if(G.tries>=2){lock=true;P.querySelector(`[data-o="${i.id}"]`).classList.add('y');record(i.id,4);setCls(i.id,'fail');flyTo(i.id,.35,8,800);popLabel(i.id);setTimeout(next,2000)}}});

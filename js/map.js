@@ -11,7 +11,8 @@ function setProjection(r){
   const top=HOOK.mapTop?.()??(W<600?215:110);HOOK.noteFit?.(top);const pad=W<600?10:30,right=(G&&G.type==='type'&&W>860)?Math.min(300,W*.4)+20:0;
   const ext=[[pad,top],[W-pad-right,H-pad]];
   zoom.scaleExtent([1,90]);
-  if(R.usa){proj=d3.geoAlbersUsa().fitExtent(ext,{type:'FeatureCollection',features:ADMF.filter(f=>f.c==='USA')});path=d3.geoPath(proj);return}
+  if(R.usa){const usa={type:'FeatureCollection',features:ADMF.filter(f=>f.c==='USA')};proj=d3.geoAlbersUsa().fitExtent(ext,usa);path=d3.geoPath(proj);
+    if(W<700){const b=path.bounds(usa),h=b[1][1]-b[0][1],f=Math.min(1.3,(H-top-pad)/h*.92);if(f>1.12){zoom.scaleExtent([1/f,90]);const c=[(b[0][0]+b[1][0])/2,(b[0][1]+b[1][1])/2],t=proj.translate();proj.scale(proj.scale()*f).translate([W/2-f*(c[0]-t[0]),(top+H)/2-f*(c[1]-t[1])]);path=d3.geoPath(proj)}}return}
   proj=d3.geoNaturalEarth1().rotate([R.rot,0]).precision(.3);
   if(R.box){const[[x0,y0],[x1,y1]]=R.box,pts=[];for(let t=0;t<=10;t++){const x=x0+(x1-x0)*t/10,y=y0+(y1-y0)*t/10;pts.push([x,y0],[x,y1],[x0,y],[x1,y])}proj.fitExtent(ext,{type:'MultiPoint',coordinates:pts})}
   else proj.fitExtent([[pad,top-30],[W-pad-right,H-pad]],{type:'Sphere'});

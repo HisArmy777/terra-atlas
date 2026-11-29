@@ -3,7 +3,7 @@ function nameGame(){
   G.paint=paintDone;
   const p=$('#prompt');
   G.show=()=>{const i=cur();setCls(i.id,'focus');flyTo(i.id,.22,Math.max(1.5,Math.min(10,FBY[i.id].lk*.8)));
-    p.innerHTML=`<div class="p-ask">Name the highlighted country</div><div class="ans"><input id="nin" placeholder="Country name" autocomplete="off" spellcheck="false"><button class="btn pri" id="nok">Check</button><button class="btn" id="nhint">Hint</button></div>${progressHTML()}`;
+    p.innerHTML=`<div class="p-ask">Name the highlighted ${placeWord(G.reg)}</div><div class="ans"><input id="nin" placeholder="${placeWord(G.reg)==='state'?'State':isAdm(G.reg)?'Region':'Country'} name" autocomplete="off" spellcheck="false"><button class="btn pri" id="nok">Check</button><button class="btn" id="nhint">Hint</button></div>${progressHTML()}`;
     const inp=$('#nin');setTimeout(()=>inp.focus({preventScroll:true}),400);G.hints=0;
     const names=[i.name,i.off,...(ALIAS[i.id]||[]),...(i.alt||[]).filter(a=>a.length>2)].map(norm);
     const check=(force)=>{const v=norm(inp.value);if(!v)return;const exact=names.includes(v);const close=names.some(n=>lev(v,n)<=(n.length>=8?2:n.length>=5?1:0));

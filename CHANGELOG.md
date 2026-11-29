@@ -2,6 +2,22 @@
 
 Newest first. Each entry: what changed, which files, anything left unfinished.
 
+## 2026-11-29: Phone party fixes and US States (published, with the 2026-11-27 fixes)
+- Party play on phones: switching apps no longer pauses a live game; a pinch no longer flings the map away; the address bar or keyboard no longer resets the map or rebuilds the screen; typing boxes no longer zoom the page on iPhone; typing Nigeria no longer stops at Niger.
+- Party rooms: the screen stays awake, a closed or reloaded tab can rejoin for 20 minutes, the back swipe stays in the game, Leave asks for a second tap, players see a notice when the host's phone stalls or they go offline, and the host's Change game screen is no longer closed when someone joins.
+- New US States category on the home screen: Pin the States, Name the States, Name That State, State Shapes, State Capital Quiz and Hunt, Speedrun, Survival, Hot & Cold, Explore, and "Play states with friends". Party rooms can use the states map (Pin, Capital Hunt, Name the States). 50 states; Washington, D.C. is drawn but not asked.
+- Also fixed: the Explore panel close mark was invisible; zoom buttons covered the found list in Name Them All.
+- Files: js/features/together.js, polish.js, lazy.js, js/boot.js, core.js, map.js, extras.js, js/menu/menu.js, categories.js, hub.js, js/game/frame.js, results.js, js/modes/pin.js, name-all.js, name-it.js, css/design.css, css/together.css.
+- Left unfinished: not tried on real phones. The game still runs on the host's phone, so it waits if that phone leaves the app.
+
+
+## 2026-11-27: Full play-through and fixes (not published yet)
+- Published the Firebase database rules for Together (added the "ta" section to the live rules; Quiz Night's live rules left as they were). A real online game between two browsers worked: lobby, Pin rounds, results, play again, Name Them All, rejoin and host leaving.
+- Together on phones: the map now moves to show the answer or a found country when it is off screen, and rival names no longer cut off their score.
+- Phones: score columns no longer overlap in typing, city, border, shape and quick-fire modes; Hot & Cold, Compare, Hot Seat, Stories and Tricks cards fit the screen.
+- Shape quizzes: outlines are visible again, and Shape Zoom always starts on a border.
+- Computer: Hot & Cold instructions and Compare no longer run off the card; mini-doc and lesson cards sit below the black cinema bar.
+- Files: js/features/together.js, js/features/modes-new.js, css/design.css, css/together.css.
 
 ## 2026-11-27: Together mode (published)
 - Live rooms on the Party screen: host or join with a 4-letter code or QR code, up to 10 players. Pin the Country, Flag Finder, Capital Hunt rounds and a Name Them All race, with rivals as locator globes (tap to enlarge), live scores, results and Play again. ?party opens the Party screen.

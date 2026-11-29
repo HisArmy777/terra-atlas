@@ -6,6 +6,8 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=RNG()*(i+1)|
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/&/g,'and').replace(/\bst\.\s*/g,'st ').replace(/\bsaint\b/g,'st').replace(/^the\s+/,'').replace(/[^a-z0-9]/g,'');
 const lev=(a,b)=>{const m=a.length,n=b.length;if(Math.abs(m-n)>2)return 9;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
 const fmt=n=>n==null?'—':n>=1e9?(n/1e9).toFixed(2)+' billion':n>=1e6?(n/1e6).toFixed(n>=1e8?0:1)+' million':n>=1e4?Math.round(n/1e3)+',000':n.toLocaleString('en-US');
+/* true while the typed name could still grow into a longer, unfound one (Niger, then Nigeria) */
+const mayGrow=(map,k,found)=>{const me=map.get(k);for(const [n,id] of map)if(id!==me&&n.length>k.length&&n.startsWith(k)&&!found.has(id))return true;return false};
 const clock=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
 const REGIONS={
@@ -35,6 +37,10 @@ const ADMC={USA:{name:'US states',rot:0,usa:1},CAN:{name:'Canada provinces',rot:
 const ADMREG={};for(const c in ADMC)ADMREG['adm-'+c]={...ADMC[c],adm:c};
 const RG=r=>REGIONS[r]||ADMREG[r]||(HOOK.subreg&&HOOK.subreg[r]);
 const inReg=(i,r)=>i.adm?('adm-'+i.adm)===r:(r==='world'||(i.tags||[]).includes(r));
+/* the 50 states have their own mode names and wording */
+const US_NAMES={pin:'Pin the States',type:'Name the States',nameit:'Name That State',outline:'State Shapes',capquiz:'State Capital Quiz',cappin:'State Capital Hunt',speed:'State Speedrun',survival:'State Survival',hotcold:'Hot & Cold States',explore:'Explore the States'};
+const modeIn=(k,r)=>r==='adm-USA'&&US_NAMES[k]||'';
+const placeWord=r=>r==='adm-USA'?'state':isAdm(r)?'region':'country';
 const quizList=r=>isAdm(r)?ADM.filter(i=>'adm-'+i.adm===r):LIST.filter(i=>i.quiz&&inReg(i,r));
 const rec=store.get('rec',{});
 const bumpRec=(id,ok)=>{const r=rec[id]||(rec[id]={o:0,b:0});ok?r.o++:r.b++;store.set('rec',rec)};

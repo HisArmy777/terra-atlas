@@ -5,7 +5,7 @@ const markTried=k=>{const t=tried();if(!t.has(k)){t.add(k);store.set('tried',[..
 const SHORT={pin:'Pin the Country',type:'Name Them All',nameit:'Name It',outline:'Outline',border:'Borders',flag:'Flag Finder',fbuild:'Flag Builder',cappin:'Capital Hunt',capquiz:'Capital Quiz',hotcap:'Hot & Cold Capitals',daily:'Daily',speedq:'Speed Round',roulette:'Roulette',hotcold:'Hot & Cold',speed:'Speedrun',survival:'Survival',trivia:'Geo Trivia',nature:'Rivers & Peaks',city:'City Pins',history:'Time Machine',lessons:'Lessons',explore:'Explore',packs:'Study Packs',weak:'Weak Spots'};
 const CONT=['europe','africa','asia','samerica','namerica','oceania'];
 function contOf(i){if(!i)return null;const t=i.tags||[];return CONT.find(c=>t.includes(c))||null}
-function bestOf(k){const best=store.get('best',{});const bk=Object.keys(best).filter(x=>x.startsWith(k+'|'));if(!bk.length)return null;const b=best[bk.sort((a,b2)=>best[b2].t-best[a].t)[0]];return bestLabel(k,b)}
+function bestOf(k,r){const best=store.get('best',{});const bk=Object.keys(best).filter(x=>r?x===k+'|'+r:x.startsWith(k+'|'));if(!bk.length)return null;const b=best[bk.sort((a,b2)=>best[b2].t-best[a].t)[0]];return bestLabel(k,b)}
 /* phones: narrow, or turned sideways (wide but very short) */
 const shortLand=()=>innerHeight<=500&&innerWidth>innerHeight;
 const isMob=()=>innerWidth<=760||shortLand();
@@ -31,7 +31,7 @@ function drawHub(){const hs=$('#hstage');if(!hs)return;HOOK.beacon?.();try{gMeda
   $('#hubPills').innerHTML=`<span class="pill lv" title="${LV.xp} XP"><b>${LV.l}</b>${esc(LV.rank)}<i style="--p:${Math.round((LV.xp-LV.from)/(LV.to-LV.from)*100)}%"></i></span><span class="pill"><i class="coin"></i>${LV.coins}</span><span class="pill sync ${sy==='cloud'?'on':''}" title="${sy==='cloud'?'Your progress is saved to your claude.ai account and syncs across devices':'Progress is saved in this browser'}">${sy==='cloud'?'Cloud saved':'Saved here'}</span>`;
   const last=store.get('last',{m:'pin',r:'world'});
   const career=`<button class="hero car" data-m="career"><span class="hk">Career</span><b>Chapter ${['I','II','III','IV','V','VI'][CS.idx-1]||'I'} · ${esc(CS.ch)}</b><small>${CS.tot} stars</small></button>`;
-  const wk=HOOK.weeklyHero?.()||'';const cont=`<button class="hero cont" data-m="continue"><span class="hk">Continue</span><b>${esc(MN(last.m))}</b><small>${esc((RG(last.r)||REGIONS.world).name)}</small></button>`;
+  const wk=HOOK.weeklyHero?.()||'';const cont=`<button class="hero cont" data-m="continue"><span class="hk">Continue</span><b>${esc(modeIn(last.m,last.r)||MN(last.m))}</b><small>${esc((RG(last.r)||REGIONS.world).name)}</small></button>`;
   if(HUB.st==='modes'){
     $('#rgHead').classList.remove('on');
     if(mob){hs.innerHTML=`<div class="mheroes">${career}${cont}${wk}</div><div class="mcats">${hubCats()}</div>`;return}

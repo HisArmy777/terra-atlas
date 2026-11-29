@@ -88,6 +88,9 @@
 /* phones: card on top, rivals in a row under it, map, type box above the keyboard */
 @media(max-width:760px){
   .tg-brand,.tg-gap,.tg-streak{display:none}
+  /* keyboard open: follow the visible part of the screen and give the map the room */
+  #tg.kb .tg-card{top:calc(var(--vvt,0px) + 6px)}#tg.kb .tg-rivals{top:calc(var(--rtop,86px) + var(--vvt,0px))}
+  #tg.kb .tg-rivals .tg-rival{width:52px}#tg.kb .tg-ask{display:none}
   .tg-card{left:8px;right:8px;top:8px;translate:none;width:auto;gap:9px;padding:8px 10px;flex-wrap:wrap}
   .tg-ring{width:46px;height:46px}.tg-ring b{width:34px;height:34px;font-size:14px}
   .tg-ask{font-size:12.5px}.tg-big{font-size:21px}.tg-flag{height:18px}.tg-bigflag{height:44px}
@@ -96,7 +99,8 @@
   .tg-rivals,#stage.tg-race .tg-rivals{left:0;right:0;top:var(--rtop,86px);bottom:auto;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:2px 10px 6px;pointer-events:auto;scrollbar-width:none}
   .tg-rivals .tg-rival,.tg-rivals[data-n] .tg-rival{width:72px;flex:none}
   .tg-rival svg{padding:0}.tg-rival .cap{display:none}
-  .tg-rival .tg-tag{display:block;margin-top:3px;font:700 11.5px var(--fh);background:var(--paper);border:1.5px solid var(--ink);border-radius:99px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
+  .tg-rival .tg-tag{display:flex;justify-content:center;gap:3px;margin-top:3px;font:700 11.5px var(--fh);background:var(--paper);border:1.5px solid var(--ink);border-radius:99px;white-space:nowrap;padding:0 5px}
+  .tg-tag em{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis}.tg-tag b{flex:none;font-weight:800}
   .tg-rival.lead .tg-tag{background:var(--c-sun)}
   .tg-rival .tg-lead{display:none!important}
   .tg-typebar{position:absolute;left:8px;right:8px;bottom:calc(var(--kb,0px) + 10px);z-index:7;background:var(--paper);border:var(--bw) solid var(--ink);border-radius:var(--r);box-shadow:var(--print);padding:3px 8px}
@@ -117,4 +121,7 @@
   .tg-rival .tg-lead{display:none!important}
   #stage.tg #zoomer{left:104px;right:auto;bottom:12px;flex-direction:row}
 }
+.tg-stall{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:8;width:min(320px,calc(100vw - 32px));text-align:center;font:700 15px var(--fh);background:var(--c-sun);border:var(--bw) solid var(--ink);border-radius:var(--r);box-shadow:var(--print);padding:10px 14px;pointer-events:none}
+.tg-stall:empty{display:none}
+.tg-card{touch-action:none}
 @media(prefers-reduced-motion:reduce){.tg-globe .rim{transition:none}}
